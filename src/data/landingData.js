@@ -1,20 +1,10 @@
 export const navCategories = [
   { name: 'HOME', href: '/' },
-  {
-    name: 'WOMEN',
-    href: '/women',
-    hasDropdown: true,
-    subCategories: [
-      { name: 'Ethnic Wear', href: '/women?category=ethnic' },
-      { name: 'Western Wear', href: '/women?category=western' },
-      { name: 'Dresses', href: '/women?category=dresses' },
-      { name: 'Tops', href: '/women?category=tops' },
-      { name: 'Bottoms', href: '/women?category=bottoms' },
-    ]
-  },
+  { name: 'WOMEN', href: '/women' },
+  { name: 'MEN', href: '/men' },
+  { name: 'TOYS', href: '/toys' },
   { name: 'JEWELRY', href: '/jewelry' },
   { name: 'COLLECTIONS', href: '/collections' },
-  { name: 'NEW ARRIVALS', href: '/women' },
   { name: 'ABOUT', href: '/about' },
   { name: 'CONTACT', href: '/contact' },
 ];
@@ -22,38 +12,38 @@ export const navCategories = [
 export const circleCategories = [
   {
     id: 1,
-    name: 'NEW ARRIVALS',
-    href: '/collections',
-    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80',
-    alt: 'New Arrivals luxury fashion collection',
+    name: 'WOMEN',
+    href: '/women',
+    image: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=400&q=80',
+    alt: "Women's clothing",
   },
   {
     id: 2,
-    name: 'DRESSES',
-    href: '/women?category=dresses',
-    image: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=400&q=80',
-    alt: 'Dresses and gowns collection',
+    name: 'MEN',
+    href: '/men',
+    image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=400&q=80',
+    alt: "Men's clothing",
   },
   {
     id: 3,
-    name: 'TOPS',
-    href: '/women?category=tops',
-    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    alt: 'Tops and shirts collection',
+    name: 'TOYS',
+    href: '/toys',
+    image: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?auto=format&fit=crop&w=400&q=80',
+    alt: 'Toys for kids',
   },
   {
     id: 4,
-    name: 'LINEN',
-    href: '/collections',
-    image: 'https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&w=400&q=80',
-    alt: 'Pure linen series edit',
-  },
-  {
-    id: 5,
     name: 'JEWELRY',
     href: '/jewelry',
     image: 'https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=400&q=80',
     alt: 'Handcrafted gold jewelry and bangles',
+  },
+  {
+    id: 5,
+    name: 'COLLECTIONS',
+    href: '/collections',
+    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80',
+    alt: 'Seasonal collections',
   },
   {
     id: 6,
@@ -344,12 +334,11 @@ export const feedPosts = [
 
 export const footerLinks = {
   shop: [
-    { name: 'New Arrivals', href: '#' },
-    { name: 'Dresses', href: '#' },
-    { name: 'Tops', href: '#' },
-    { name: 'Bottoms', href: '#' },
-    { name: 'Ethnic Wear', href: '#' },
-    { name: 'Jewelry', href: '#' },
+    { name: 'Women', href: '/women' },
+    { name: 'Men', href: '/men' },
+    { name: 'Toys', href: '/toys' },
+    { name: 'Jewelry', href: '/jewelry' },
+    { name: 'Collections', href: '/collections' },
     { name: 'Sale', href: '#' },
   ],
   collections: [

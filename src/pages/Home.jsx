@@ -3,68 +3,40 @@ import TopBar from '../components/layout/TopBar'
 import NavBar from '../components/layout/NavBar'
 import Footer from '../components/layout/Footer'
 
-import HeroCarousel from '../components/home/HeroCarousel'
-import HeroSection from '../components/home/HeroSection'
 import CategoryBar from '../components/home/CategoryBar'
-import ShopByCategorySection from '../components/home/ShopByCategorySection'
-import EditorialBannerSection from '../components/home/EditorialBannerSection'
-import BestSellersSection from '../components/home/BestSellersSection'
-import NewArrivalsSection from '../components/home/NewArrivalsSection'
-import ShopByOccasionSection from '../components/home/ShopByOccasionSection'
+import HeroCarousel from '../components/home/HeroCarousel'
+import ShopByDepartmentSection from '../components/home/ShopByDepartmentSection'
+import TrendingSection from '../components/home/TrendingSection'
+import WomenFeatureSection from '../components/home/WomenFeatureSection'
+import MenSpotlightSection from '../components/home/MenSpotlightSection'
+import ToysByAgeSection from '../components/home/ToysByAgeSection'
+import JewelryBannerSection from '../components/home/JewelryBannerSection'
 import ValuePropsSection from '../components/home/ValuePropsSection'
 import TestimonialsSection from '../components/home/TestimonialsSection'
-import ShopTheFeedSection from '../components/home/ShopTheFeedSection'
 import StyleClubSection from '../components/home/StyleClubSection'
 
+// Generic store home page. Each department gets its own layout so the page
+// doesn't repeat the same product row four times.
 const Home = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-primary font-sans antialiased text-tertiary">
-      {/* Announcement Bar */}
+    <div className="min-h-screen flex flex-col bg-paper font-sans antialiased text-ink">
       <TopBar />
-
-      {/* Main Navigation */}
       <NavBar />
 
-      {/* Landing Page Body Sections */}
       <main className="flex-grow">
-        {/* Category Circle Stories Bar (Just below NavBar) */}
-        <CategoryBar />
-
-        {/* 1. Top Hero Carousel Banner */}
-        <HeroCarousel />
-
-        {/* 2. Hero Editorial Introduction */}
-        <HeroSection />
-
-        {/* 3. Shop by Category (Curated Edits Grid) */}
-        <ShopByCategorySection />
-
-        {/* 4. Editorial Banner (Vol. 12 New Season) */}
-        <EditorialBannerSection />
-
-        {/* 5. Best Sellers Section */}
-        <BestSellersSection />
-
-        {/* 6. New Arrivals Section */}
-        <NewArrivalsSection />
-
-        {/* 7. Shop by Occasion Section */}
-        <ShopByOccasionSection />
-
-        {/* 8. Brand Value Propositions Grid */}
+        <CategoryBar />             {/* phones & tablets only */}
+        <HeroCarousel />            {/* full-width slideshow, one slide per department */}
         <ValuePropsSection />
-
-        {/* 9. Loved by Women, Everywhere (Testimonials) */}
+        <ShopByDepartmentSection /> {/* four big department tiles */}
+        <TrendingSection />         {/* tabbed product grid */}
+        <WomenFeatureSection />     {/* editorial split */}
+        <MenSpotlightSection />     {/* dark band + scrolling strip */}
+        <ToysByAgeSection />        {/* shop by age tiles */}
+        <JewelryBannerSection />    {/* full-width banner */}
         <TestimonialsSection />
-
-        {/* 10. Shop the Feed Section (@maisonora) */}
-        <ShopTheFeedSection />
-
-        {/* 11. Style Club Newsletter Section */}
         <StyleClubSection />
       </main>
 
-      {/* Footer */}
       <Footer />
     </div>
   )

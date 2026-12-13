@@ -14,7 +14,7 @@ export const jewelryCategories = [
   {
     id: 'bangles',
     name: 'Bangles',
-    image: 'https://images.unsplash.com/photo-1611591475285-a36ad5e14391?auto=format&fit=crop&w=400&q=80',
+    image: 'https://images.unsplash.com/photo-1622398925373-3f91b1e275f5?auto=format&fit=crop&w=400&q=80',
     count: 67
   },
   {
@@ -191,7 +191,7 @@ export const jewelryProducts = [
     price: 3299,
     originalPrice: 4599,
     badge: null,
-    image: 'https://images.unsplash.com/photo-1611591475285-a36ad5e14391?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1622398925373-3f91b1e275f5?auto=format&fit=crop&w=800&q=80',
     colors: ['#C59B27', '#9E7448', '#D18D80'],
     occasion: 'Wedding',
     size: 'M'

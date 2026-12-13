@@ -1,190 +1,127 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Heart, Menu, Search, ShoppingBag, User, X, PhoneCall, ChevronDown } from 'lucide-react'
-import CategoryNav from './CategoryNav'
+import React, { useCallback, useState } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Menu, Search, X } from 'lucide-react'
 import { navCategories } from '../../data/landingData'
 import { useWishlist } from '../../context/WishlistContext'
+import SearchOverlay from './SearchOverlay'
+
+const SHOP = ['HOME', 'WOMEN', 'MEN', 'TOYS', 'JEWELRY', 'COLLECTIONS']
+const label = (name) => name.charAt(0) + name.slice(1).toLowerCase()
+
+const shopLinks = navCategories.filter((c) => SHOP.includes(c.name))
+const houseLinks = navCategories.filter((c) => !SHOP.includes(c.name))
 
 const NavBar = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [mobileWomenOpen, setMobileWomenOpen] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const { openWishlist, wishlistCount } = useWishlist()
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
+  const openSearch = () => {
+    setMenuOpen(false)
+    setSearchOpen(true)
+  }
+  const location = useLocation()
+
+  // Close menus whenever the page changes (adjusting state during render, as React recommends).
+  const [lastPath, setLastPath] = useState(location.pathname)
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname)
+    setMenuOpen(false)
+    setSearchOpen(false)
+  }
+
+  const navClass = ({ isActive }) =>
+    `relative py-2 transition-colors after:absolute after:left-0 after:right-0 after:bottom-0.5 after:h-px after:bg-ink after:origin-left after:transition-transform ${
+      isActive ? 'text-ink after:scale-x-100' : 'text-ink/70 hover:text-ink after:scale-x-0 hover:after:scale-x-100'
+    }`
 
   return (
-    <header className="sticky top-0 z-50 bg-primary/95 backdrop-blur-md border-b border-stone-200 shadow-2xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
-          
-          {/* Mobile Menu Button & Search Toggle */}
-          <div className="flex items-center gap-1.5 sm:gap-3 lg:hidden flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1 text-tertiary hover:text-heading cursor-pointer"
-              aria-label="Toggle Navigation Menu"
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-            <button
-              type="button"
-              className="p-1 text-placeholder hover:text-tertiary cursor-pointer lg:hidden"
-              aria-label="Search"
-            >
-              <Search size={18} />
-            </button>
-          </div>
-
-          {/* Desktop Search Bar */}
-          <div className="hidden lg:flex items-center flex-1 max-w-xs relative">
-            <Search size={16} className="absolute left-3 text-placeholder" />
-            <input
-              type="text"
-              placeholder="Search dresses, jewelry, brands..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-xs font-sans bg-secondary/80 rounded-full border border-stone-200 focus:outline-none focus:border-tertiary transition-colors text-tertiary placeholder:text-placeholder font-light"
-            />
-          </div>
-
-          {/* Brand Logo - MAISON ORA */}
-          <div className="text-center px-1">
-            <Link to="/" className="inline-block">
-              <h1 className="font-serif text-lg sm:text-2xl lg:text-3xl tracking-[0.12em] sm:tracking-[0.15em] font-normal text-tertiary whitespace-nowrap">
-                MAISON ORA
-              </h1>
-              <span className="block text-[7px] sm:text-[8px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-placeholder -mt-0.5 sm:-mt-1 font-sans">
-                NEW DELHI · PARIS
-              </span>
-            </Link>
-          </div>
-
-          {/* Action Icons */}
-          <div className="flex items-center justify-end gap-1.5 sm:gap-4 flex-shrink-0">
-            <button
-              type="button"
-              className="p-1 text-tertiary hover:text-heading transition-colors cursor-pointer hidden sm:block"
-              aria-label="Account"
-              title="Account"
-            >
-              <User size={19} />
-            </button>
-
-            {/* Contact Icon beside Wishlist and Cart */}
-            <Link
-              to="/contact"
-              className="p-1 text-tertiary hover:text-heading transition-colors cursor-pointer"
-              aria-label="Contact Us"
-              title="Contact Us"
-            >
-              <PhoneCall size={18} />
-            </Link>
-
-            {/* Wishlist Icon */}
-            <button
-              type="button"
-              onClick={openWishlist}
-              className="p-1 text-tertiary hover:text-heading transition-colors cursor-pointer relative"
-              aria-label="Wishlist"
-              title="Wishlist"
-            >
-              <Heart size={19} />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-4 sm:h-4 bg-tertiary text-white rounded-full text-[8px] sm:text-[9px] font-sans flex items-center justify-center font-medium">
-                  {wishlistCount}
-                </span>
-              )}
-            </button>
-
-            {/* Shopping Bag Button linking to /cart */}
-            <Link
-              to="/cart"
-              className="p-1 text-tertiary hover:text-heading transition-colors cursor-pointer relative inline-block pr-1 sm:pr-0"
-              aria-label="Shopping bag"
-              title="Cart"
-            >
-              <ShoppingBag size={19} />
-              <span className="absolute -top-1 right-0 sm:-right-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 bg-heading text-white rounded-full text-[8px] sm:text-[9px] font-sans flex items-center justify-center font-medium">
-                3
-              </span>
-            </Link>
-          </div>
-
+    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-rule font-sans text-ink">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-16 grid grid-cols-[1fr_auto_1fr] items-center">
+        {/* Left: menu on phones, shop links on desktop */}
+        <div className="flex items-center">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="lg:hidden -ml-2 w-11 h-11 flex items-center justify-center"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+          >
+            <span key={menuOpen ? "x" : "m"} className="animate-in fade-in zoom-in">{menuOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}</span>
+          </button>
+          <nav aria-label="Shop" className="hidden lg:flex items-center gap-4 xl:gap-7 text-sm">
+            {shopLinks.map((item) => (
+              <NavLink key={item.name} to={item.href} end className={navClass}>
+                {label(item.name)}
+              </NavLink>
+            ))}
+          </nav>
         </div>
 
-        {/* Desktop Category Navigation */}
-        <div className="hidden lg:block">
-          <CategoryNav />
+        {/* Wordmark */}
+        <Link to="/" className="px-2 font-serif text-[22px] sm:text-[26px] lg:text-[22px] xl:text-[26px] tracking-[0.22em] font-semibold leading-none whitespace-nowrap" aria-label="Maison Ora, home">
+          MAISON ORA
+        </Link>
+
+        {/* Right: text actions on desktop, bag only on phones */}
+        <div className="flex items-center justify-end gap-1 sm:gap-6 text-sm">
+          <button
+            type="button"
+            onClick={openSearch}
+            className="flex items-center justify-center gap-2 min-w-11 h-11 text-ink/70 hover:text-ink cursor-pointer"
+            aria-haspopup="dialog"
+            aria-expanded={searchOpen}
+          >
+            <Search size={16} strokeWidth={1.5} />
+            <span className="hidden lg:inline">Search</span>
+            <span className="sr-only lg:hidden">Search</span>
+          </button>
+          <a href="#" className="hidden lg:inline text-ink/70 hover:text-ink">Account</a>
+          <button type="button" onClick={openWishlist} className="hidden sm:inline h-11 text-ink/70 hover:text-ink">
+            Saved{wishlistCount > 0 && <span className="tabular-nums"> ({wishlistCount})</span>}
+          </button>
+          <Link to="/cart" className="h-11 flex items-center text-ink hover:text-madder">
+            Bag <span className="tabular-nums ml-1">(3)</span>
+          </Link>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-stone-200 bg-primary px-6 py-6 space-y-4 animate-in slide-in-from-top duration-200">
-          <div className="relative mb-4">
-            <Search size={16} className="absolute left-3 top-3 text-placeholder" />
-            <input
-              type="text"
-              placeholder="Search dresses, jewelry..."
-              className="w-full pl-9 pr-4 py-2 text-xs font-sans bg-secondary rounded-full border border-stone-200 focus:outline-none text-tertiary"
-            />
-          </div>
-
-          <nav className="flex flex-col space-y-3 font-sans text-xs uppercase tracking-widest">
-            {navCategories.map((item) => {
-              if (item.hasDropdown && item.subCategories) {
-                return (
-                  <div key={item.name} className="border-b border-stone-100 py-1">
-                    <button
-                      type="button"
-                      onClick={() => setMobileWomenOpen(!mobileWomenOpen)}
-                      className="w-full flex items-center justify-between py-1 text-tertiary font-medium uppercase tracking-widest"
-                    >
-                      <span>{item.name}</span>
-                      <ChevronDown
-                        size={15}
-                        className={`transition-transform duration-200 ${
-                          mobileWomenOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {mobileWomenOpen && (
-                      <div className="pl-4 pt-2 pb-1 flex flex-col space-y-2 border-l border-stone-200/80 my-1">
-                        {item.subCategories.map((sub) => (
-                          <Link
-                            key={sub.name}
-                            to={sub.href}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="text-[11px] text-stone-600 hover:text-stone-900 font-normal py-0.5 tracking-wider"
-                          >
-                            {sub.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )
-              }
-
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="py-1 border-b border-stone-100 text-tertiary font-medium"
-                >
-                  {item.name}
-                </Link>
-              )
-            })}
+      {/* Phone menu */}
+      {menuOpen && (
+        <div className="lg:hidden border-t border-rule bg-paper px-4 pb-8 max-h-[calc(100vh-4rem)] overflow-y-auto animate-in fade-in slide-in-from-top">
+          <button
+            type="button"
+            onClick={openSearch}
+            className="mt-5 w-full flex items-center gap-3 h-12 px-4 rounded-full border border-ink/25 text-left text-ink/50 cursor-pointer"
+          >
+            <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+            Search products
+          </button>
+          <nav aria-label="Shop" className="mt-6 flex flex-col">
+            {shopLinks.map((item, i) => (
+              <Link
+                key={item.name}
+                to={item.href}
+                style={{ animationDelay: `${60 + i * 40}ms` }}
+                className="py-3 border-b border-rule font-serif text-2xl animate-in fade-in slide-in-from-top"
+              >
+                {label(item.name)}
+              </Link>
+            ))}
           </nav>
-
-          <div className="pt-4 border-t border-stone-200 flex justify-between items-center text-xs font-sans uppercase tracking-widest text-placeholder">
-            <span>Help & Support</span>
-            <span>EN / ₹ INR</span>
-          </div>
+          <nav aria-label="The house" className="mt-6 flex flex-col gap-1 text-sm text-ink/70">
+            {houseLinks.map((item) => (
+              <Link key={item.name} to={item.href} className="py-2">
+                {label(item.name)}
+              </Link>
+            ))}
+            <button type="button" onClick={openWishlist} className="py-2 text-left">
+              Saved items{wishlistCount > 0 && ` (${wishlistCount})`}
+            </button>
+          </nav>
         </div>
       )}
+      <SearchOverlay open={searchOpen} onClose={closeSearch} />
     </header>
   )
 }

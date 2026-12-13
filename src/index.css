@@ -1,15 +1,16 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
-  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  /* Display type: same family as body, set heavier and tighter (kept as "serif" so existing classes still work) */
+  --font-serif: "Manrope", system-ui, sans-serif;
 
-  --color-primary: #FAF0E6;
-  --color-secondary: #f8f6f3;
-  --color-tertiary: #1b1b1b;
+  --color-primary: #F4F1EA;
+  --color-secondary: #ECE7DD;
+  --color-tertiary: #171412;
   --color-placeholder: #696969;
-  --color-heading: #b58a5a;
+  --color-heading: #7A2E1F;
 
   --color-sand: #efece6;
   --color-linen: #f6f4f0;
@@ -20,6 +21,13 @@
   --color-terracotta: #b86b53;
   --color-blush: #ede4df;
   --color-olive-grey: #d5d3c8;
+
+  /* Editorial palette */
+  --color-paper: #F4F1EA;
+  --color-ink: #171412;
+  --color-madder: #7A2E1F;
+  --color-muted: #6B635A;
+  --color-rule: #D9D2C5;
 }
 
 /* Reset & Utilities */
@@ -32,6 +40,23 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@layer base {
+  body {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+}
+
+::selection {
+  background: #7A2E1F;
+  color: #F4F1EA;
 }
 
 #root {
@@ -61,4 +86,100 @@ html {
 .no-scrollbar {
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
+}
+
+/* Home hero carousel */
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes hero-text-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-text-in {
+  animation: hero-text-in 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-text-in { animation: none; }
+}
+
+/* ───────────── Motion system ─────────────
+   One shared rhythm: things arrive with a soft deceleration and leave quicker.
+   Only opacity and transform are animated. Everything is switched off for
+   people who ask their device to reduce motion. */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 700ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+/* The JS smooth-scroll engine drives the page itself, so native smoothing must be off. */
+html.smooth-engine { scroll-behavior: auto !important; }
+
+@layer base {
+  a, button, input, select, textarea {
+    transition-property: color, background-color, border-color, text-decoration-color, opacity, scale, box-shadow;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out-soft);
+  }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  /* Press feedback: a small give under the finger or cursor. `scale` composes with any transform already on the element. */
+  button:not(:disabled):active,
+  a[class*="rounded-full"]:active,
+  a[class*="bg-ink"]:active {
+    scale: 0.97;
+    transition-duration: var(--dur-fast);
+  }
+  :focus-visible { outline-offset: 3px; }
+}
+
+/* Scroll reveal: elements marked data-reveal rise 14px and fade in as they enter the screen.
+   Only hidden once JavaScript has confirmed it can reveal them (html.motion-ready). */
+.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--dur-slow) var(--ease-out-soft), transform var(--dur-slow) var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.motion-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Page change: the new page settles in. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: page-in 450ms var(--ease-out-soft) both; }
+
+/* Enter animations for drawers, panels and toasts (class names follow the tw-animate convention). */
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(var(--enter-tx, 0), var(--enter-ty, 0), 0) scale(var(--enter-scale, 1));
+  }
+}
+.animate-in { animation: enter 380ms var(--ease-out-soft) both; }
+.fade-in { --enter-opacity: 0; }
+.zoom-in { --enter-scale: 0.95; }
+.slide-in-from-left { --enter-tx: -100%; }
+.slide-in-from-right { --enter-tx: 100%; }
+.slide-in-from-top { --enter-ty: -8px; }
+.animate-in.fade-in:not([class*="slide-in"]) { animation-duration: var(--dur-base); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .motion-ready [data-reveal] { opacity: 1; transform: none; }
 }

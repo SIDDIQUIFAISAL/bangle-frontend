@@ -1,66 +1,76 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
+import OriginButton from '../common/OriginButton'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { smoothScrollTo } from '../motion/smoothScroll'
 
 const heroSlides = [
   {
     id: 1,
-    tag: 'AUTUMN, DEFINED',
-    titleLine1: 'Natural textures.',
-    titleLine2: 'Considered form.',
-    description: 'A considered edit of tailored silhouettes, breathable pure linen, and architectural drape designed for effortless elegance.',
-    buttonText: 'EXPLORE COLLECTION',
-    buttonLink: '/collections',
-    image: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=2400&q=85',
-    imageAlt: 'Natural textures and considered form - Luxury Linen Collection',
-    objectPosition: 'object-[65%_center] sm:object-center',
-  },
-  {
-    id: 2,
-    tag: 'SIGNATURE JEWELRY · HEIRLOOM',
-    titleLine1: 'Artisanal gold.',
-    titleLine2: 'Modern heirlooms.',
-    description: 'Exquisite Kundan, royal Polki bangles, and heirloom adornments handcrafted by master artisans to celebrate every milestone.',
-    buttonText: 'SHOP BANGLES & JEWELRY',
-    buttonLink: '/jewelry',
-    image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=2400&q=85',
-    imageAlt: 'Artisanal gold modern heirlooms jewelry collection',
+    tag: 'WOMEN · NEW SEASON',
+    titleLine1: 'Sarees, kurtis',
+    titleLine2: 'and easy dresses.',
+    description: 'New styles for weddings, work and weekends, in breathable fabrics and sizes XS to XXL.',
+    buttonText: 'SHOP WOMEN',
+    buttonLink: '/women',
+    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2400&q=85',
+    imageAlt: 'Women in neutral, tailored outfits',
     objectPosition: 'object-center',
   },
   {
+    id: 2,
+    tag: 'MEN · SUITS & SHIRTS',
+    titleLine1: 'Suits for the big day,',
+    titleLine2: 'shirts for every day.',
+    description: 'Tailoring, office shirts and weekend wear that fit well and last, in sizes S to XXL.',
+    buttonText: 'SHOP MEN',
+    buttonLink: '/men',
+    image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=2400&q=85',
+    imageAlt: 'Man wearing a navy suit outside a glass building',
+    objectPosition: 'object-[70%_center] sm:object-center',
+  },
+  {
     id: 3,
-    tag: 'ROYAL WEDDING & FESTIVE 2026',
-    titleLine1: 'Timeless majesty.',
-    titleLine2: 'Regal celebrations.',
-    description: 'Bespoke bridal lehengas, luminous silks, and ceremonial adornments designed for your most unforgettable moments.',
-    buttonText: 'VIEW BRIDAL EDIT',
-    buttonLink: '/women',
-    image: 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=2400&q=85',
-    imageAlt: 'Royal wedding and festive collections',
+    tag: 'TOYS · FOR LITTLE ONES',
+    titleLine1: 'Toys they’ll love',
+    titleLine2: 'for years.',
+    description: 'Wooden trains, soft toys and games, sorted by age so choosing a gift is easy.',
+    buttonText: 'SHOP TOYS',
+    buttonLink: '/toys',
+    image: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=2400&q=85',
+    imageAlt: 'Wooden toy train set with colourful blocks',
     objectPosition: 'object-center',
   },
   {
     id: 4,
-    tag: 'NEW ARRIVALS · SPRING 2026',
-    titleLine1: 'Quiet luxury.',
-    titleLine2: 'Everyday grace.',
-    description: 'Understated silhouettes, neutral earthy tones, and refined detailing designed to move seamlessly with the modern muse.',
-    buttonText: 'DISCOVER NEW IN',
-    buttonLink: '/women',
-    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2400&q=85',
-    imageAlt: 'Quiet luxury everyday grace fashion collection',
+    tag: 'JEWELRY · BRIDAL & DAILY',
+    titleLine1: 'Gold for the wedding,',
+    titleLine2: 'and every day after.',
+    description: 'Kundan and polki sets for the big day, plus light earrings and bangles you can wear daily.',
+    buttonText: 'SHOP JEWELRY',
+    buttonLink: '/jewelry',
+    image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=2400&q=85',
+    imageAlt: 'Gold necklace with a gemstone pendant',
     objectPosition: 'object-center',
   },
 ]
 
-const HeroCarousel = () => {
+const DEFAULT_HEIGHT = 'h-[460px] xs:h-[480px] sm:h-[500px] md:h-[540px] lg:h-[580px] xl:h-[640px]'
+
+/**
+ * Full-width auto-playing carousel. Used on the home page (default slides)
+ * and on every department page with that department's own slides.
+ * A slide's `scrollTo` is the id of an element to glide to after its button is pressed,
+ * e.g. the product grid when the button filters the current page.
+ */
+const HeroCarousel = ({ slides = heroSlides, label = 'Featured collections', heightClass = DEFAULT_HEIGHT }) => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [autoPlayKey, setAutoPlayKey] = useState(0)
   const touchStartX = useRef(0)
   const touchEndX = useRef(0)
 
-  const totalSlides = heroSlides.length
+  const totalSlides = slides.length
 
   const nextSlide = useCallback(() => {
     setCurrentSlideIndex((prev) => (prev + 1) % totalSlides)
@@ -128,7 +138,8 @@ const HeroCarousel = () => {
   return (
     <section
       className="relative w-full overflow-hidden bg-[#1B1B1B] select-none"
-      aria-label="Featured Collections Carousel"
+      aria-label={label}
+      aria-roledescription="carousel"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={handleTouchStart}
@@ -136,9 +147,9 @@ const HeroCarousel = () => {
       onTouchEnd={handleTouchEnd}
     >
       {/* Responsive Height Container */}
-      <div className="relative w-full h-[460px] xs:h-[480px] sm:h-[500px] md:h-[540px] lg:h-[580px] xl:h-[640px]">
+      <div className={`relative w-full ${heightClass}`}>
         {/* Slides rendering */}
-        {heroSlides.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === currentSlideIndex
 
           return (
@@ -215,16 +226,19 @@ const HeroCarousel = () => {
                             : 'opacity-0 translate-y-4'
                         }`}
                       >
-                        <Link
+                        <OriginButton
+                          as={Link}
                           to={slide.buttonLink}
-                          className="inline-flex items-center gap-2.5 sm:gap-3 px-5 sm:px-8 py-2.5 sm:py-3.5 border border-white/70 bg-white/10 hover:bg-white hover:text-tertiary active:scale-[0.98] text-white text-[11px] sm:text-xs uppercase tracking-[0.2em] font-sans font-medium backdrop-blur-xs transition-all duration-300 group shadow-md cursor-pointer"
+                          variant="glass"
+                          onClick={() => slide.scrollTo && setTimeout(() => smoothScrollTo(slide.scrollTo), 60)}
+                          className="h-11 sm:h-12 px-5 sm:px-8 text-[11px] sm:text-xs uppercase tracking-[0.2em] shadow-md"
                         >
                           <span>{slide.buttonText}</span>
                           <ArrowRight
                             size={14}
-                            className="group-hover:translate-x-1 transition-transform duration-200"
+                            className="group-hover/origin:translate-x-1 transition-transform duration-300"
                           />
-                        </Link>
+                        </OriginButton>
                       </div>
                     </div>
                   </div>
@@ -268,7 +282,7 @@ const HeroCarousel = () => {
         >
           {/* Slide Indicator Dots/Pills */}
           <div className="flex items-center gap-1 sm:gap-1.5" aria-label="Slide indicators">
-            {heroSlides.map((_, index) => {
+            {slides.map((_, index) => {
               const isCurrent = index === currentSlideIndex
               return (
                 <button

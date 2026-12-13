@@ -66,7 +66,7 @@ const NewsletterBanner = () => {
           <div className="lg:col-span-4 hidden lg:flex justify-end">
             <div className="w-48 h-32 rounded-xs overflow-hidden shadow-sm border border-stone-200 bg-stone-200">
               <img
-                src="https://images.unsplash.com/photo-1611591475285-a36ad5e14391?auto=format&fit=crop&w=600&q=80"
+                src="https://images.unsplash.com/photo-1622398925373-3f91b1e275f5?auto=format&fit=crop&w=600&q=80"
                 alt="Gold Jewelry Feature"
                 className="w-full h-full object-cover"
               />

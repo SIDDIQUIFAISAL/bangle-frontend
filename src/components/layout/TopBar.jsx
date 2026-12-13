@@ -1,36 +1,18 @@
 import React from 'react'
-import { ChevronDown, RefreshCw, ShieldCheck, Truck } from 'lucide-react'
 
+// One quiet line of store information. No icons, no carousel of offers.
 export const TopBar = () => {
   return (
-    <div className="bg-[#1B1B1B] text-white font-sans text-[10px] sm:text-[11px] uppercase font-light tracking-[0.12em] sm:tracking-[0.15em] border-b border-stone-800">
-      <div className="px-3 sm:px-6 py-2 w-full flex items-center justify-center sm:justify-between mx-auto max-w-7xl">
-        {/* Left Announcements (Centered on Mobile) */}
-        <div className="flex items-center justify-center gap-4 sm:gap-6 text-stone-300 w-full sm:w-auto text-center">
-          <span className="flex items-center justify-center gap-1.5 text-white">
-            <Truck size={12} className="text-[#B58A5A] flex-shrink-0" />
-            <span className="whitespace-nowrap">FREE SHIPPING ON ORDERS ABOVE ₹999</span>
-          </span>
-          <span className="hidden md:inline-flex items-center gap-1.5 text-stone-400">
-            <ShieldCheck size={12} className="text-[#B58A5A] flex-shrink-0" />
-            <span>COD Available</span>
-          </span>
-          <span className="hidden lg:inline-flex items-center gap-1.5 text-stone-400">
-            <RefreshCw size={12} className="text-[#B58A5A] flex-shrink-0" />
-            <span>Easy 7-Day Returns</span>
-          </span>
-        </div>
-
-        {/* Right Utility Links (Hidden on small mobile screens to prevent bloat) */}
-        <div className="hidden sm:flex items-center gap-3.5 text-stone-300 flex-shrink-0">
-          <a href="#" className="hover:text-white transition-colors">Track Order</a>
-          <span>·</span>
-          <a href="#" className="hover:text-white transition-colors">Help</a>
-          <span>·</span>
-          <div className="flex items-center gap-1 cursor-pointer hover:text-white text-stone-200">
-            <span>INR (₹)</span>
-            <ChevronDown size={11} />
-          </div>
+    <div className="bg-ink text-paper/80 font-sans text-xs">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-9 flex items-center justify-center sm:justify-between">
+        <p className="truncate">
+          Free delivery across India over ₹999
+          <span className="hidden md:inline"> &nbsp;/&nbsp; Cash on delivery &nbsp;/&nbsp; 7-day returns</span>
+        </p>
+        <div className="hidden sm:flex items-center gap-6">
+          <a href="#" className="hover:text-paper transition-colors">Track an order</a>
+          <a href="/contact" className="hover:text-paper transition-colors">Help</a>
+          <span className="text-paper/60">India · ₹ INR</span>
         </div>
       </div>
     </div>

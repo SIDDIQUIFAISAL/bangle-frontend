@@ -45,7 +45,7 @@ const CollectionsPromoBanner = () => {
           {/* Right Product Detail Image */}
           <div className="md:col-span-4 h-64 sm:h-72 lg:h-80 rounded-xs overflow-hidden bg-stone-200 shadow-2xs">
             <img
-              src="https://images.unsplash.com/photo-1611591475285-a36ad5e14391?auto=format&fit=crop&w=800&q=80"
+              src="https://images.unsplash.com/photo-1622398925373-3f91b1e275f5?auto=format&fit=crop&w=800&q=80"
               alt="Luxury Bangles Collection"
               className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-700"
             />
