@@ -1,8 +1,6 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { filterHref } from '../../hooks/useUrlFilter'
-
-const formatPrice = (value) => `₹${value.toLocaleString('en-IN')}`
+import { discountPercent, formatPrice } from '../../utils/format'
 
 /**
  * Product card used across the home page. The whole card links to the product's
@@ -11,11 +9,8 @@ const formatPrice = (value) => `₹${value.toLocaleString('en-IN')}`
  */
 const HomeProductCard = ({ product, tone = 'light', showDepartment = false, className = '' }) => {
   const dark = tone === 'dark'
-  const discount =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round((1 - product.price / product.originalPrice) * 100)
-      : null
-  const href = product.href ? filterHref(product.href, 'category', product.category) : '#'
+  const discount = discountPercent(product.price, product.originalPrice)
+  const href = product.href ? filterHref(product.href, 'category', product.category) : '/'
   const muted = dark ? 'text-paper/55' : 'text-muted'
 
   return (

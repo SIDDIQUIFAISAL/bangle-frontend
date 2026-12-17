@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import OriginButton from '../common/OriginButton'
 import { X } from 'lucide-react'
 import CatalogFilterSidebar from './CatalogFilterSidebar'

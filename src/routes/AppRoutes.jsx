@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { resetScroll } from '../components/motion/smoothScroll'
 import Home from '../pages/Home'
@@ -10,6 +10,8 @@ import CartPage from '../pages/CartPage'
 import AboutPage from '../pages/AboutPage'
 import MenPage from '../pages/MenPage'
 import ToysPage from '../pages/ToysPage'
+import NotFoundPage from '../pages/NotFoundPage'
+import CheckoutPage from '../pages/CheckoutPage'
 
 // Start each new page at the top instead of keeping the previous page's scroll position.
 const ScrollToTop = () => {
@@ -37,6 +39,8 @@ const AppRoutes = () => {
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/cart" element={<CartPage />} />
+      <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
     </div>
     </>

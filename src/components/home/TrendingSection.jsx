@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import SectionHead from './SectionHead'
 import HomeProductCard from './HomeProductCard'
 import { trendingTabs } from '../../data/departmentsData'

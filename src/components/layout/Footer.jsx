@@ -1,21 +1,25 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { footerLinks } from '../../data/landingData'
 
-// Internal links use the router; anything else stays a plain anchor.
+// Internal links use the router; external ones open in a new tab.
 const FooterLink = ({ href, children }) =>
-  href && href.startsWith('/') ? (
+  href.startsWith('/') ? (
     <Link to={href} className="hover:text-paper transition-colors">{children}</Link>
   ) : (
-    <a href={href || '#'} className="hover:text-paper transition-colors">{children}</a>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-paper transition-colors">{children}</a>
   )
 
+// Only links that lead somewhere are shown (see footerLinks in landingData).
+const live = (links) => links.filter((link) => link.href)
+
 const columns = [
-  { title: 'Shop', links: footerLinks.shop },
-  { title: 'Collections', links: footerLinks.collections },
-  { title: 'Help', links: footerLinks.support },
-  { title: 'The house', links: footerLinks.about },
-]
+  { title: 'Shop', links: live(footerLinks.shop) },
+  { title: 'Collections', links: live(footerLinks.collections) },
+  { title: 'Help', links: live(footerLinks.support) },
+  { title: 'The house', links: live(footerLinks.about) },
+].filter((col) => col.links.length > 0)
+
+const legalLinks = live(footerLinks.legal)
 
 const Footer = () => {
   return (
@@ -46,12 +50,13 @@ const Footer = () => {
         <div className="mt-16 pt-6 border-t border-paper/15 flex flex-col md:flex-row gap-4 md:items-center justify-between text-xs text-paper/50">
           <p>© 2026 Maison Ora</p>
           <p>We accept UPI, cards, net banking and cash on delivery</p>
-          <div className="flex gap-6">
-            <a href="#" className="hover:text-paper">Instagram</a>
-            <a href="#" className="hover:text-paper">Pinterest</a>
-            <a href="#" className="hover:text-paper">Privacy</a>
-            <a href="#" className="hover:text-paper">Terms</a>
-          </div>
+          {legalLinks.length > 0 && (
+            <div className="flex gap-6">
+              {legalLinks.map((link) => (
+                <FooterLink key={link.name} href={link.href}>{link.name}</FooterLink>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </footer>

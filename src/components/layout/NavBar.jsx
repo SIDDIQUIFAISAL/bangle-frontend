@@ -1,8 +1,9 @@
-import React, { useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, Search, X } from 'lucide-react'
 import { navCategories } from '../../data/landingData'
-import { useWishlist } from '../../context/WishlistContext'
+import { useWishlist } from '../../context/wishlist'
+import { useCart } from '../../context/cart'
 import SearchOverlay from './SearchOverlay'
 
 const SHOP = ['HOME', 'WOMEN', 'MEN', 'TOYS', 'JEWELRY', 'COLLECTIONS']
@@ -15,6 +16,7 @@ const NavBar = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const { openWishlist, wishlistCount } = useWishlist()
+  const { count: bagCount } = useCart()
   const closeSearch = useCallback(() => setSearchOpen(false), [])
   const openSearch = () => {
     setMenuOpen(false)
@@ -59,7 +61,7 @@ const NavBar = () => {
         </div>
 
         {/* Wordmark */}
-        <Link to="/" className="px-2 font-serif text-[22px] sm:text-[26px] lg:text-[22px] xl:text-[26px] tracking-[0.22em] font-semibold leading-none whitespace-nowrap" aria-label="Maison Ora, home">
+        <Link to="/" className="px-2 font-serif text-[19px] min-[400px]:text-[22px] sm:text-[26px] lg:text-[22px] xl:text-[26px] tracking-[0.2em] min-[400px]:tracking-[0.22em] font-semibold leading-none whitespace-nowrap" aria-label="Maison Ora, home">
           MAISON ORA
         </Link>
 
@@ -68,7 +70,7 @@ const NavBar = () => {
           <button
             type="button"
             onClick={openSearch}
-            className="flex items-center justify-center gap-2 min-w-11 h-11 text-ink/70 hover:text-ink cursor-pointer"
+            className="hidden min-[400px]:flex items-center justify-center gap-2 min-w-11 h-11 text-ink/70 hover:text-ink cursor-pointer"
             aria-haspopup="dialog"
             aria-expanded={searchOpen}
           >
@@ -76,12 +78,11 @@ const NavBar = () => {
             <span className="hidden lg:inline">Search</span>
             <span className="sr-only lg:hidden">Search</span>
           </button>
-          <a href="#" className="hidden lg:inline text-ink/70 hover:text-ink">Account</a>
           <button type="button" onClick={openWishlist} className="hidden sm:inline h-11 text-ink/70 hover:text-ink">
             Saved{wishlistCount > 0 && <span className="tabular-nums"> ({wishlistCount})</span>}
           </button>
           <Link to="/cart" className="h-11 flex items-center text-ink hover:text-madder">
-            Bag <span className="tabular-nums ml-1">(3)</span>
+            Bag {bagCount > 0 && <span className="tabular-nums ml-1">({bagCount})</span>}
           </Link>
         </div>
       </div>

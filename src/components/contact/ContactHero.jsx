@@ -1,4 +1,4 @@
-import React from 'react'
+import { Link } from 'react-router-dom'
 
 const ContactHero = () => {
   return (
@@ -11,7 +11,7 @@ const ContactHero = () => {
           
           {/* Breadcrumb */}
           <nav className="flex items-center space-x-2 text-[11px] text-stone-500 mb-3 font-sans">
-            <a href="/" className="hover:text-tertiary transition-colors">Home</a>
+            <Link to="/" className="hover:text-tertiary transition-colors">Home</Link>
             <span>›</span>
             <span className="text-tertiary font-medium">Contact</span>
           </nav>

@@ -1,4 +1,3 @@
-import React from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 // Page numbers with ellipses: 1 … 4 5 6 … 12

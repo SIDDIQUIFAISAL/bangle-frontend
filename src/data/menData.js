@@ -61,39 +61,6 @@ export const menProducts = [
   { id: 14, name: 'Merino Crew Neck Sweater', category: 'Knitwear', price: 3999, originalPrice: null, badge: null, image: img('1506794778202-cad84cf45f1d'), colors: [GREY, NAVY, CAMEL], occasion: 'Office', size: 'L' },
 ]
 
-export const menHeroSlides = [
-  {
-    id: 1,
-    subtitle: 'THE TAILORED EDIT',
-    titleLine1: 'Sharp Lines.',
-    titleLine2: 'Easy Confidence.',
-    description: 'Suits, blazers and crisp shirts cut cleanly and built to be worn again and again.',
-    image: img('1617137968427-85924c800a22', 1600),
-    imageAlt: 'Man wearing a navy suit outside a glass building',
-    buttonText: 'EXPLORE MENSWEAR',
-  },
-  {
-    id: 2,
-    subtitle: 'WEEKEND ESSENTIALS',
-    titleLine1: 'Made for',
-    titleLine2: 'Days Off.',
-    description: 'Easy tees, broken-in denim and soft layers for slow mornings and long drives.',
-    image: img('1552374196-1ab2a1c593e8', 1600),
-    imageAlt: 'Man in a camel overcoat sitting on a bench',
-    buttonText: 'SHOP CASUALS',
-  },
-  {
-    id: 3,
-    subtitle: 'OUTERWEAR',
-    titleLine1: 'Layer Up',
-    titleLine2: 'In Style.',
-    description: 'Leather, suede and wool jackets that finish every outfit with intent.',
-    image: img('1520975954732-35dd22299614', 1600),
-    imageAlt: 'Man in a black leather jacket and sunglasses',
-    buttonText: 'SHOP JACKETS',
-  },
-]
-
 export const menPromo = {
   eyebrow: 'COMPLETE YOUR LOOK',
   title: 'Dressed for Every Occasion',

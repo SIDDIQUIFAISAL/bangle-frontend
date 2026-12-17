@@ -1,4 +1,3 @@
-import React from 'react'
 import CatalogPage from './CatalogPage'
 import { jewelryCategories, filterOptions, jewelryProducts } from '../data/jewelryData'
 import { jewelryPage } from '../data/departmentPages'

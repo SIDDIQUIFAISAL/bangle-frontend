@@ -49,67 +49,6 @@ export const departments = [
   },
 ]
 
-// Home page hero carousel: one slide per department, changing automatically.
-export const homeHeroSlides = [
-  {
-    id: 'women',
-    tab: 'Women',
-    kicker: 'Autumn–Winter 2026',
-    title: 'The wedding-season wardrobe',
-    description:
-      'Handwoven sarees, organza and silk for the ceremony, and lighter kurtis for every ordinary day after it.',
-    image: img('1610030469983-98e550d6193c', 1400),
-    alt: 'Woman in a deep purple silk saree with a gold border, against a red wall',
-    position: 'center 20%',
-    links: [
-      { label: 'Shop women', href: '/women' },
-      { label: 'Sarees', href: filterHref('/women', 'category', 'Sarees') },
-    ],
-  },
-  {
-    id: 'men',
-    tab: 'Men',
-    kicker: 'New tailoring',
-    title: 'Navy suits, cut to last',
-    description: 'Three-piece suits, oxford shirts and wool-blend blazers for weddings, work and everything between. Sizes S to XXL.',
-    image: img('1617137968427-85924c800a22', 1400),
-    alt: 'Man in a navy suit standing outside a glass building',
-    position: 'center 25%',
-    links: [
-      { label: 'Shop men', href: '/men' },
-      { label: 'Suits & blazers', href: filterHref('/men', 'category', 'Suits & Blazers') },
-    ],
-  },
-  {
-    id: 'jewelry',
-    tab: 'Jewelry',
-    kicker: 'Fine jewelry',
-    title: 'Kundan, polki and everyday gold',
-    description: 'Kundan and polki bridal sets, plus light rings, bangles and earrings you can wear every day.',
-    image: img('1622398925373-3f91b1e275f5', 1400),
-    alt: 'Two polished gold rings resting on a soft surface',
-    position: 'center',
-    links: [
-      { label: 'Shop jewelry', href: '/jewelry' },
-      { label: 'Rings', href: filterHref('/jewelry', 'category', 'Rings') },
-    ],
-  },
-  {
-    id: 'toys',
-    tab: 'Toys',
-    kicker: 'For little ones',
-    title: 'Toys made for years of play',
-    description: 'Wooden trains, soft toys and board games, sorted by age from newborn to nine and up.',
-    image: img('1596461404969-9ae70f2830c1', 1400),
-    alt: 'Wooden toy train and colourful town blocks on a play table',
-    position: 'center',
-    links: [
-      { label: 'Shop toys', href: '/toys' },
-      { label: 'Ages 3–5', href: filterHref('/toys', 'age', '3-5') },
-    ],
-  },
-]
-
 // "Trending now" tabs: a few picks from each department.
 const pick = (list, ids) => ids.map((id) => list.find((p) => p.id === id)).filter(Boolean)
 const tag = (dept, href) => (p) => ({ ...p, key: `${dept}-${p.id}`, department: dept, href })

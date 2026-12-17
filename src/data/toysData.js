@@ -59,39 +59,6 @@ export const toyProducts = [
   { id: 14, name: 'Bead & Craft Activity Box', category: 'Arts & Crafts', price: 1199, originalPrice: 1499, badge: null, image: img('1566140967404-b8b3932483f5'), colors: [MULTI], occasion: 'Creative', size: '6–8 years' },
 ]
 
-export const toyHeroSlides = [
-  {
-    id: 1,
-    subtitle: 'FOR LITTLE ONES',
-    titleLine1: 'Made for Play.',
-    titleLine2: 'Loved for Years.',
-    description: 'Wooden trains, soft toys and building sets chosen to be safe, sturdy and endlessly imaginative.',
-    image: img('1596461404969-9ae70f2830c1', 1600),
-    imageAlt: 'Wooden toy train set with a small town',
-    buttonText: 'EXPLORE ALL TOYS',
-  },
-  {
-    id: 2,
-    subtitle: 'SOFT & CUDDLY',
-    titleLine1: 'A Friend',
-    titleLine2: 'For Every Nap.',
-    description: 'Gentle, washable soft toys that become a little one’s first best friend.',
-    image: img('1515488042361-ee00e0ddd4e4', 1600),
-    imageAlt: 'Toddler playing with soft toys on a rug',
-    buttonText: 'SHOP SOFT TOYS',
-  },
-  {
-    id: 3,
-    subtitle: 'BUILD · CREATE · IMAGINE',
-    titleLine1: 'Big Ideas,',
-    titleLine2: 'Small Hands.',
-    description: 'Building bricks, art kits and games that grow creativity and problem-solving.',
-    image: img('1545558014-8692077e9b5c', 1600),
-    imageAlt: 'Colourful toys and building pieces laid out on a white table',
-    buttonText: 'SHOP CREATIVE PLAY',
-  },
-]
-
 export const toyPromo = {
   eyebrow: 'GIFTS THEY’LL REMEMBER',
   title: 'Toys for Every Age & Stage',

@@ -1,4 +1,3 @@
-import React from 'react'
 
 // Round category shortcuts under the page header. Clicking the active one again shows everything.
 const CatalogCategoryBar = ({ categories, activeCategory, onSelectCategory }) => {

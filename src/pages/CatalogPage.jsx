@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import OriginButton from '../components/common/OriginButton'
 import { PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from 'lucide-react'
 import TopBar from '../components/layout/TopBar'
@@ -44,6 +44,7 @@ const CatalogPage = ({ config }) => {
   useUrlFilter('category', categories.map((c) => c.name), setSelectedCategories)
   useUrlFilter('age', filterOptions.sizes, setSelectedSizes)
   useUrlFilter('size', filterOptions.sizes, setSelectedSizes)
+  useUrlFilter('occasion', filterOptions.occasions, setSelectedOccasions)
 
   // hex → colour name, used for swatch labels and the colour filter
   const colorNames = useMemo(
@@ -195,7 +196,7 @@ const CatalogPage = ({ config }) => {
                   className={`grid grid-cols-2 sm:grid-cols-3 gap-x-3 sm:gap-x-5 gap-y-8 ${showFilters ? 'xl:grid-cols-4' : 'lg:grid-cols-4 xl:grid-cols-5'}`}
                 >
                   {pageItems.map((product) => (
-                    <CatalogProductCard key={product.id} product={product} colorNames={colorNames} />
+                    <CatalogProductCard key={product.id} product={product} colorNames={colorNames} idPrefix={breadcrumb.toLowerCase()} />
                   ))}
                 </div>
                 <Pagination

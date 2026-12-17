@@ -1,21 +1,32 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Heart } from 'lucide-react'
-import { useWishlist } from '../../context/WishlistContext'
+import { useWishlist } from '../../context/wishlist'
+import { discountPercent, formatPrice as price } from '../../utils/format'
 
-const price = (v) => `₹${v.toLocaleString('en-IN')}`
-
-const CatalogProductCard = ({ product, colorNames = {} }) => {
-  const [isWishlisted, setIsWishlisted] = useState(false)
+/**
+ * Product tile on department pages. `idPrefix` keeps wishlist ids unique, because
+ * product ids only need to be unique within one department's data.
+ */
+const CatalogProductCard = ({ product, colorNames = {}, idPrefix = 'product' }) => {
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0])
-  const { openWishlist } = useWishlist()
-  const discount =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round((1 - product.price / product.originalPrice) * 100)
-      : null
+  const { isSaved, toggleWishlistItem, openWishlist } = useWishlist()
+  const wishlistId = `${idPrefix}-${product.id}`
+  const isWishlisted = isSaved(wishlistId)
+  const discount = discountPercent(product.price, product.originalPrice)
 
   const handleWishlistClick = () => {
-    setIsWishlisted((v) => !v)
-    openWishlist()
+    const saved = toggleWishlistItem({
+      id: wishlistId,
+      productId: wishlistId,
+      name: product.name,
+      category: product.category,
+      price: product.price,
+      originalPrice: product.originalPrice ?? null,
+      image: product.image,
+      color: colorNames[selectedColor] || 'Standard',
+      size: product.size || 'One Size',
+    })
+    if (saved) openWishlist()
   }
 
   return (
@@ -34,7 +45,7 @@ const CatalogProductCard = ({ product, colorNames = {} }) => {
           type="button"
           onClick={handleWishlistClick}
           aria-pressed={isWishlisted}
-          aria-label={`Save ${product.name}`}
+          aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           className="absolute top-1.5 right-1.5 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper hover:scale-110 flex items-center justify-center text-ink cursor-pointer"
         >
           <Heart size={18} strokeWidth={1.5} className={`transition-[fill,color,scale] duration-300 ${isWishlisted ? 'fill-madder text-madder scale-110' : ''}`} />

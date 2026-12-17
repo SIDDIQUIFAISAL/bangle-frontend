@@ -1,15 +1,9 @@
-import React, { useState } from 'react'
 import OriginButton from '../common/OriginButton'
+import { useNewsletterSignup } from '../../hooks/useNewsletterSignup'
 
 // Newsletter sign-up as a plain ruled form.
 const StyleClubSection = () => {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (email) setSubscribed(true)
-  }
+  const { email, setEmail, status, error, submit } = useNewsletterSignup()
 
   return (
     <section className="bg-secondary py-16 sm:py-24" aria-labelledby="newsletter-heading">
@@ -24,12 +18,12 @@ const StyleClubSection = () => {
         </div>
 
         <div className="lg:col-span-6">
-          {subscribed ? (
+          {status === 'sent' ? (
             <p className="font-sans text-base rounded-full border border-ink/25 bg-paper px-5 py-3.5" role="status">
               Thank you. Your 10% code is on its way to {email}.
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="font-sans">
+            <form onSubmit={submit} className="font-sans">
               <label htmlFor="newsletter-email" className="text-sm text-muted">
                 Email address
               </label>
@@ -43,12 +37,15 @@ const StyleClubSection = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   className="flex-1 min-w-0 bg-transparent pl-4 py-2.5 text-base outline-none"
                 />
-                <OriginButton type="submit" variant="solid" size="sm" className="h-auto">
-                  Subscribe →
+                <OriginButton type="submit" variant="solid" size="sm" className="h-auto" disabled={status === 'sending'}>
+                  {status === 'sending' ? 'Sending…' : 'Subscribe →'}
                 </OriginButton>
               </div>
+              {status === 'error' && (
+                <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>
+              )}
               <p className="mt-3 text-xs text-muted">
-                You can unsubscribe at any time. See our <a href="#" className="underline underline-offset-2">privacy policy</a>.
+                You can unsubscribe at any time.
               </p>
             </form>
           )}

@@ -1,7 +1,9 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, X, Trash2, ShoppingBag, ArrowRight, Check } from 'lucide-react';
-import { useWishlist } from '../../context/WishlistContext';
+import { useWishlist } from '../../context/wishlist';
+import { formatPrice } from '../../utils/format';
+import OriginButton from '../common/OriginButton';
 
 const WishlistDrawer = () => {
   const {
@@ -13,22 +15,22 @@ const WishlistDrawer = () => {
     toastMessage
   } = useWishlist();
 
-  // Prevent background body scrolling when drawer is open
+  // While open: stop the page behind from scrolling and let Escape close the drawer
   useEffect(() => {
-    if (isWishlistOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+    if (!isWishlistOpen) return undefined;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => e.key === 'Escape' && closeWishlist();
+    document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
     };
-  }, [isWishlistOpen]);
+  }, [isWishlistOpen, closeWishlist]);
 
   if (!isWishlistOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex justify-end">
+    <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true" aria-label="My wishlist">
       {/* Semi-transparent Backdrop */}
       <div
         className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-300 animate-in fade-in"
@@ -67,7 +69,7 @@ const WishlistDrawer = () => {
           <button
             type="button"
             onClick={closeWishlist}
-            className="p-1 text-stone-400 hover:text-stone-800 transition-colors cursor-pointer rounded-full hover:bg-stone-200/50"
+            className="w-10 h-10 flex items-center justify-center text-stone-400 hover:text-stone-800 transition-all cursor-pointer rounded-full hover:bg-stone-200/60 hover:rotate-90 duration-300"
             aria-label="Close Wishlist"
           >
             <X size={22} />
@@ -85,27 +87,30 @@ const WishlistDrawer = () => {
               <p className="text-xs text-stone-500 font-sans mt-1 max-w-xs">
                 Explore our fine jewelry and apparel collections to save your favorite pieces for later.
               </p>
-              <Link
+              <OriginButton
+                as={Link}
                 to="/jewelry"
                 onClick={closeWishlist}
-                className="mt-6 px-6 py-2.5 bg-tertiary hover:bg-heading text-white text-xs font-sans tracking-widest uppercase rounded-xs transition-colors"
+                variant="solid"
+                size="sm"
+                className="mt-6"
               >
-                Discover Collection
-              </Link>
+                Discover the collection
+              </OriginButton>
             </div>
           ) : (
             <>
               {wishlistItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white/80 border border-stone-200/70 p-3.5 rounded-xs shadow-2xs flex flex-col gap-3 group hover:border-stone-300/80 transition-all"
+                  className="bg-white/80 border border-stone-200/70 p-3.5 rounded-2xl shadow-2xs flex flex-col gap-3 group hover:border-stone-300/80 hover:shadow-md transition-all duration-300"
                 >
                   <div className="flex gap-3.5 items-start">
                     {/* Item Image */}
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-20 h-24 object-cover rounded-xs bg-stone-100 flex-shrink-0 border border-stone-200/50"
+                      className="w-20 h-24 object-cover rounded-xl bg-stone-100 flex-shrink-0 border border-stone-200/50"
                     />
 
                     {/* Item Details */}
@@ -116,18 +121,14 @@ const WishlistDrawer = () => {
                         </h3>
                         {/* Actions: Heart + Remove */}
                         <div className="flex items-center gap-1.5 flex-shrink-0">
-                          <button
-                            type="button"
-                            aria-label="Wishlisted"
-                            className="p-1 text-[#A82531] cursor-default"
-                          >
+                          <span className="w-8 h-8 flex items-center justify-center text-[#A82531]" aria-hidden="true">
                             <Heart size={15} fill="#A82531" className="text-[#A82531]" />
-                          </button>
+                          </span>
                           <button
                             type="button"
                             onClick={() => removeFromWishlist(item.id)}
-                            className="p-1 text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
-                            aria-label="Remove item"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 hover:scale-110 transition-all cursor-pointer"
+                            aria-label={`Remove ${item.name} from wishlist`}
                             title="Remove from wishlist"
                           >
                             <Trash2 size={15} />
@@ -140,45 +141,66 @@ const WishlistDrawer = () => {
                       </p>
 
                       {/* Price Section */}
-                      <div className="flex items-baseline gap-2 mt-2 font-sans">
-                        <span className="text-xs sm:text-sm font-semibold text-tertiary">
-                          ₹{item.price.toLocaleString('en-IN')}
-                        </span>
-                        {item.originalPrice && (
-                          <span className="text-xs text-stone-400 line-through font-light">
-                            ₹{item.originalPrice.toLocaleString('en-IN')}
+                      <div className="flex items-center justify-between gap-3 mt-2 font-sans">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xs sm:text-sm font-semibold text-tertiary">
+                            {formatPrice(item.price)}
                           </span>
-                        )}
+                          {item.originalPrice && (
+                            <span className="text-xs text-stone-400 line-through font-light">
+                              {formatPrice(item.originalPrice)}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Large screens: Add to cart sits opposite the price */}
+                        <div className="hidden lg:block flex-shrink-0">
+                          <OriginButton
+                            variant="outline"
+                            size="sm"
+                            onClick={() => addToCartFromWishlist(item)}
+                            className="h-9 px-4 text-xs"
+                          >
+                            <ShoppingBag size={14} strokeWidth={1.75} />
+                            Add to cart
+                          </OriginButton>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Add to Cart Button */}
-                  <button
-                    type="button"
-                    onClick={() => addToCartFromWishlist(item)}
-                    className="w-full py-2 px-3 border border-stone-300 hover:border-tertiary bg-white hover:bg-stone-50 text-stone-700 hover:text-tertiary font-sans text-[10px] sm:text-[11px] tracking-[0.15em] font-medium uppercase transition-colors rounded-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <ShoppingBag size={13} />
-                    ADD TO CART
-                  </button>
+                  {/* Smaller screens: full-width Add to cart below the item */}
+                  <div className="lg:hidden">
+                    <OriginButton
+                      variant="outline"
+                      size="sm"
+                      onClick={() => addToCartFromWishlist(item)}
+                      className="w-full"
+                    >
+                      <ShoppingBag size={15} strokeWidth={1.75} />
+                      Add to cart
+                    </OriginButton>
+                  </div>
                 </div>
               ))}
 
               {/* Bottom Card - Still Thinking? */}
-              <div className="bg-[#EFECE6] p-5 rounded-xs border border-stone-200/70 mt-6 space-y-2">
+              <div className="bg-[#EFECE6] p-5 rounded-2xl border border-stone-200/70 mt-6 space-y-2">
                 <Heart size={16} className="text-[#8C6D53]" />
                 <h4 className="font-serif text-base text-tertiary font-normal">Still Thinking?</h4>
                 <p className="text-xs text-stone-600 font-sans font-light leading-relaxed">
                   Your favorite pieces are waiting for you.
                 </p>
-                <Link
+                <OriginButton
+                  as={Link}
                   to="/jewelry"
                   onClick={closeWishlist}
-                  className="w-full mt-3 py-2.5 bg-[#8C6D53] hover:bg-[#785C44] text-white text-xs font-sans font-medium uppercase tracking-[0.12em] transition-colors rounded-xs text-center flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                  variant="solid"
+                  size="sm"
+                  className="w-full !mt-4"
                 >
-                  CONTINUE SHOPPING <ArrowRight size={14} />
-                </Link>
+                  Continue shopping <ArrowRight size={15} />
+                </OriginButton>
               </div>
             </>
           )}

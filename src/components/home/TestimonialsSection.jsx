@@ -1,4 +1,3 @@
-import React from 'react'
 import SectionHead from './SectionHead'
 
 // Placeholder reviews, written the way customers actually write: short and specific.

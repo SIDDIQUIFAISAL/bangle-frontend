@@ -1,4 +1,3 @@
-import React from 'react'
 
 // Closing spread for a department page: two photographs and a short note. No gradients.
 const CatalogPromoBanner = ({ promo }) => {

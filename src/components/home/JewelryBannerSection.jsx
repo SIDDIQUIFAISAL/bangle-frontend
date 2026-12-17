@@ -1,4 +1,3 @@
-import React from 'react'
 import OriginButton from '../common/OriginButton'
 import { Link } from 'react-router-dom'
 import { jewelryBanner as j } from '../../data/departmentsData'

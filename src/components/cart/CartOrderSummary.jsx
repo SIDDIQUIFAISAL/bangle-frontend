@@ -1,17 +1,15 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, RefreshCw, ShieldCheck, Truck } from 'lucide-react'
+import OriginButton from '../common/OriginButton'
+import { useCart } from '../../context/cart'
+import { formatPrice } from '../../utils/format'
 
-const CartOrderSummary = ({
-  subtotal,
-  discount,
-  tax,
-  giftWrapFee,
-  total,
-  totalItemsCount,
-}) => {
+const CartOrderSummary = () => {
+  const { totals } = useCart()
+  const { itemCount, subtotal, discount, giftWrapFee, tax, total } = totals
+
   return (
-    <div className="bg-[#F7F5F0] p-6 sm:p-8 rounded-xs border border-stone-200/80 font-sans space-y-6 shadow-2xs sticky top-28">
+    <div className="bg-[#F7F5F0] p-6 sm:p-8 rounded-2xl border border-stone-200/80 font-sans space-y-6 shadow-2xs">
       
       {/* Title */}
       <h2 className="font-serif text-2xl font-normal text-tertiary pb-3 border-b border-stone-200">
@@ -21,9 +19,9 @@ const CartOrderSummary = ({
       {/* Cost Breakdown List */}
       <div className="space-y-3 text-xs font-sans">
         <div className="flex items-center justify-between text-stone-600">
-          <span>Subtotal ({totalItemsCount} items)</span>
+          <span>Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})</span>
           <span className="font-medium text-stone-800">
-            ₹{subtotal.toLocaleString('en-IN')}
+            {formatPrice(subtotal)}
           </span>
         </div>
 
@@ -31,7 +29,7 @@ const CartOrderSummary = ({
           <div className="flex items-center justify-between text-stone-600">
             <span>Discount</span>
             <span className="font-medium text-[#B65D46]">
-              - ₹{discount.toLocaleString('en-IN')}
+              - {formatPrice(discount)}
             </span>
           </div>
         )}
@@ -40,7 +38,7 @@ const CartOrderSummary = ({
           <div className="flex items-center justify-between text-stone-600">
             <span>Gift Wrap</span>
             <span className="font-medium text-stone-800">
-              ₹{giftWrapFee.toLocaleString('en-IN')}
+              {formatPrice(giftWrapFee)}
             </span>
           </div>
         )}
@@ -54,7 +52,7 @@ const CartOrderSummary = ({
 
         <div className="flex items-center justify-between text-stone-500 font-light text-[11px]">
           <span>Tax (incl. of all taxes)</span>
-          <span>₹{tax.toLocaleString('en-IN')}</span>
+          <span>{formatPrice(tax)}</span>
         </div>
       </div>
 
@@ -62,19 +60,22 @@ const CartOrderSummary = ({
       <div className="pt-4 border-t border-stone-200 flex items-center justify-between">
         <span className="font-serif text-lg font-light text-tertiary">Total</span>
         <span className="font-sans text-xl font-bold text-tertiary">
-          ₹{total.toLocaleString('en-IN')}
+          {formatPrice(total)}
         </span>
       </div>
 
       {/* Actions */}
       <div className="space-y-3 pt-2">
-        <button
-          type="button"
-          className="w-full inline-flex items-center justify-center gap-3 bg-[#1B1B1B] text-white py-3.5 text-xs font-sans tracking-[0.2em] uppercase font-medium hover:bg-[#333] transition-all cursor-pointer shadow-2xs group"
-        >
-          <span>Proceed to Checkout</span>
-          <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-        </button>
+        {itemCount > 0 ? (
+          <OriginButton as={Link} to="/checkout" variant="solid" className="w-full group">
+            Proceed to checkout
+            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+          </OriginButton>
+        ) : (
+          <OriginButton variant="solid" disabled className="w-full">
+            Proceed to checkout
+          </OriginButton>
+        )}
 
         <div className="text-center">
           <span className="text-[10px] text-stone-400 uppercase tracking-widest font-sans">
@@ -82,12 +83,9 @@ const CartOrderSummary = ({
           </span>
         </div>
 
-        <Link
-          to="/"
-          className="w-full inline-flex items-center justify-center py-3 border border-stone-300 bg-white text-tertiary text-xs font-sans tracking-[0.15em] uppercase font-medium hover:bg-stone-50 transition-colors cursor-pointer"
-        >
-          Continue Shopping
-        </Link>
+        <OriginButton as={Link} to="/" variant="outline" className="w-full">
+          Continue shopping
+        </OriginButton>
       </div>
 
       {/* Trust Badges */}

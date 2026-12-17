@@ -1,4 +1,3 @@
-import React from 'react'
 import CatalogPage from './CatalogPage'
 import { womenCategories, womenFilterOptions, womenProducts } from '../data/womenData'
 import { womenPage } from '../data/departmentPages'

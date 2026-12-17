@@ -1,38 +1,40 @@
-import React from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowRight, HelpCircle, RefreshCw, Shirt, Truck } from 'lucide-react'
+import { contactTopicHref } from '../../data/contactData'
 
+// Each card opens the contact form above with the matching subject chosen.
 const supportItems = [
   {
     id: 1,
     icon: HelpCircle,
-    title: 'Frequently Asked Questions',
-    description: 'Find quick answers to common queries.',
-    linkText: 'View FAQ',
-    href: '#',
+    title: 'General Questions',
+    description: 'Anything else on your mind? Write to us.',
+    linkText: 'Ask us',
+    href: contactTopicHref('general'),
   },
   {
     id: 2,
     icon: Truck,
     title: 'Order Support',
-    description: 'Track your order or get help with your purchase.',
-    linkText: 'Track Order',
-    href: '#',
+    description: 'Questions about an order, delivery or payment.',
+    linkText: 'Get order help',
+    href: contactTopicHref('order'),
   },
   {
     id: 3,
     icon: RefreshCw,
     title: 'Returns & Exchanges',
-    description: 'Learn about our easy return policy.',
-    linkText: 'Read Policy',
-    href: '#',
+    description: '7-day returns with free pickup from your door.',
+    linkText: 'Start a request',
+    href: contactTopicHref('returns'),
   },
   {
     id: 4,
     icon: Shirt,
-    title: 'Style & Size Guide',
-    description: 'Find the perfect fit for you.',
-    linkText: 'View Guide',
-    href: '#',
+    title: 'Style & Size Help',
+    description: 'Not sure of your size? We will help you find the right fit.',
+    linkText: 'Ask about sizing',
+    href: contactTopicHref('sizing'),
   },
 ]
 
@@ -42,7 +44,7 @@ const ContactSupportCards = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Unified Horizontal Bar with Vertical Dividers */}
-        <div className="bg-[#F7F5F0] rounded-xs border border-stone-200/80 shadow-2xs overflow-hidden">
+        <div className="bg-[#F7F5F0] rounded-2xl border border-stone-200/80 shadow-2xs overflow-hidden">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone-200">
             {supportItems.map((item) => {
               const Icon = item.icon
@@ -66,13 +68,13 @@ const ContactSupportCards = () => {
                     </p>
 
                     <div className="pt-1.5">
-                      <a
-                        href={item.href}
+                      <Link
+                        to={item.href}
                         className="inline-flex items-center gap-1.5 text-[11px] font-sans uppercase tracking-wider font-semibold text-[#B58A5A] hover:text-tertiary transition-colors group-hover:translate-x-0.5"
                       >
                         <span>{item.linkText}</span>
                         <ArrowRight size={12} />
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 </div>

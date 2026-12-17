@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import Checkbox from '../common/Checkbox'
 
 const toggleItem = (item, list, setList) =>
   setList(list.includes(item) ? list.filter((i) => i !== item) : [...list, item])
@@ -49,15 +50,9 @@ const FilterSection = ({ id, title, open, onToggle, count = 0, children, last = 
 
 const CheckRow = ({ label, count, checked, onChange, type = 'checkbox', name }) => (
   <label className="flex items-center justify-between gap-2 min-h-9 cursor-pointer text-ink/75 hover:text-ink">
-    <span className="flex items-center gap-2.5">
-      <input
-        type={type}
-        name={name}
-        checked={checked}
-        onChange={onChange}
-        className="w-4 h-4 accent-[#171412] cursor-pointer"
-      />
-      <span className={`text-sm ${checked ? 'text-ink' : ''}`}>{label}</span>
+    <span className="flex items-center gap-2.5 min-w-0">
+      <Checkbox type={type} name={name} checked={checked} onChange={onChange} />
+      <span className={`text-sm truncate ${checked ? 'text-ink' : ''}`}>{label}</span>
     </span>
     {count != null && <span className="text-xs text-muted tabular-nums">{count}</span>}
   </label>

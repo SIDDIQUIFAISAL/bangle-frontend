@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Search, X } from 'lucide-react'
@@ -7,8 +7,7 @@ import { menProducts } from '../../data/menData'
 import { toyProducts } from '../../data/toysData'
 import { jewelryProducts } from '../../data/jewelryData'
 import { filterHref } from '../../hooks/useUrlFilter'
-
-const price = (v) => `₹${v.toLocaleString('en-IN')}`
+import { formatPrice as price } from '../../utils/format'
 const tag = (list, dept, base) => list.map((p) => ({ ...p, dept, href: filterHref(base, 'category', p.category) }))
 const ALL = [
   ...tag(womenProducts, 'Women', '/women'),

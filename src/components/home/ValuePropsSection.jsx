@@ -1,4 +1,3 @@
-import React from 'react'
 import { Link } from 'react-router-dom'
 import { Truck, Banknote, RotateCcw, MessageCircle, ArrowUpRight } from 'lucide-react'
 

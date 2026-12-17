@@ -1,4 +1,3 @@
-import React from 'react'
 import CatalogPage from './CatalogPage'
 import { menExtras } from '../data/departmentPages'
 import {

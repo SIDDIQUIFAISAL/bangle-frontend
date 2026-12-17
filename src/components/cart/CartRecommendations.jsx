@@ -1,24 +1,37 @@
-import React, { useState } from 'react'
-import { ChevronLeft, ChevronRight, Heart } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import { cartRecommendedProducts } from '../../data/cartData'
+import OriginButton from '../common/OriginButton'
+import { useCart } from '../../context/cart'
+import { useWishlist } from '../../context/wishlist'
+import { formatPrice } from '../../utils/format'
 
-const CartRecommendations = ({ onAddToCart }) => {
-  const [wishlistIds, setWishlistIds] = useState([])
+const wishlistIdFor = (product) => `rec-${product.id}`
 
-  const toggleWishlist = (id) => {
-    if (wishlistIds.includes(id)) {
-      setWishlistIds(wishlistIds.filter((item) => item !== id))
-    } else {
-      setWishlistIds([...wishlistIds, id])
-    }
-  }
+const CartRecommendations = () => {
+  const { addItem } = useCart()
+  const { isSaved, toggleWishlistItem } = useWishlist()
+
+  const onAddToCart = (product) => addItem(product, { size: product.size || 'One Size' })
+
+  const toggleWishlist = (product) =>
+    toggleWishlistItem({
+      id: wishlistIdFor(product),
+      productId: product.id,
+      name: product.name,
+      category: product.category,
+      price: product.price,
+      originalPrice: product.originalPrice ?? null,
+      image: product.image,
+      color: 'Standard',
+      size: product.size || 'One Size',
+    })
 
   return (
     <section className="bg-primary py-12 sm:py-16 border-t border-stone-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="flex items-end justify-between mb-8 pb-4 border-b border-stone-200">
+        <div className="mb-8 pb-4 border-b border-stone-200">
           <div>
             <span className="text-[11px] font-sans uppercase tracking-[0.25em] text-[#B58A5A] font-semibold block mb-1">
               YOU MAY ALSO LIKE
@@ -27,50 +40,35 @@ const CartRecommendations = ({ onAddToCart }) => {
               Complete Your Look
             </h2>
           </div>
-
-          {/* Carousel Arrows */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="w-8 h-8 rounded-full border border-stone-300 flex items-center justify-center text-stone-600 hover:text-tertiary hover:border-stone-800 transition-colors cursor-pointer"
-              aria-label="Previous Products"
-            >
-              <ChevronLeft size={16} />
-            </button>
-            <button
-              type="button"
-              className="w-8 h-8 rounded-full border border-stone-300 flex items-center justify-center text-stone-600 hover:text-tertiary hover:border-stone-800 transition-colors cursor-pointer"
-              aria-label="Next Products"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
         </div>
 
         {/* Product Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {cartRecommendedProducts.map((product) => {
-            const isWishlisted = wishlistIds.includes(product.id)
+            const isWishlisted = isSaved(wishlistIdFor(product))
             return (
               <div key={product.id} className="group flex flex-col justify-between space-y-3 font-sans">
                 
                 {/* Image Container */}
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F3EFE9] rounded-xs shadow-2xs">
+                <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F3EFE9] rounded-xl">
                   <button
                     type="button"
-                    onClick={() => toggleWishlist(product.id)}
-                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/80 backdrop-blur-xs flex items-center justify-center text-stone-700 hover:text-red-500 hover:bg-white transition-all cursor-pointer"
+                    onClick={() => toggleWishlist(product)}
+                    aria-pressed={isWishlisted}
+                    aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+                    className="absolute top-1.5 right-1.5 z-10 w-10 h-10 rounded-full bg-paper/85 hover:bg-paper hover:scale-110 flex items-center justify-center text-ink transition-all cursor-pointer"
                   >
                     <Heart
-                      size={16}
-                      className={isWishlisted ? 'fill-red-500 text-red-500' : 'text-stone-700'}
+                      size={18}
+                      strokeWidth={1.5}
+                      className={`transition-[fill,color,scale] duration-300 ${isWishlisted ? 'fill-madder text-madder scale-110' : ''}`}
                     />
                   </button>
 
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
                   />
                 </div>
 
@@ -80,15 +78,29 @@ const CartRecommendations = ({ onAddToCart }) => {
                     {product.name}
                   </h3>
 
-                  <div className="flex items-center gap-2 font-sans text-xs">
-                    <span className="font-medium text-tertiary">
-                      ₹{product.price.toLocaleString('en-IN')}
-                    </span>
-                    {product.originalPrice && (
-                      <span className="text-stone-400 line-through text-xs font-light">
-                        ₹{product.originalPrice.toLocaleString('en-IN')}
+                  <div className="flex items-center justify-between gap-3 font-sans text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-tertiary">
+                        {formatPrice(product.price)}
                       </span>
-                    )}
+                      {product.originalPrice && (
+                        <span className="text-stone-400 line-through text-xs font-light">
+                          {formatPrice(product.originalPrice)}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Large screens: Add to cart sits opposite the price */}
+                    <div className="hidden lg:block flex-shrink-0">
+                      <OriginButton
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onAddToCart(product)}
+                        className="h-9 px-4 text-xs"
+                      >
+                        Add to cart
+                      </OriginButton>
+                    </div>
                   </div>
 
                   {/* Color dots */}
@@ -105,14 +117,17 @@ const CartRecommendations = ({ onAddToCart }) => {
                   )}
                 </div>
 
-                {/* ADD TO CART Button */}
-                <button
-                  type="button"
-                  onClick={() => onAddToCart(product)}
-                  className="w-full py-2.5 bg-white border border-stone-300 text-tertiary text-[11px] font-sans uppercase tracking-widest font-semibold hover:bg-[#1B1B1B] hover:text-white hover:border-[#1B1B1B] transition-all cursor-pointer rounded-xs"
-                >
-                  ADD TO CART
-                </button>
+                {/* Smaller screens: full-width Add to cart below the details */}
+                <div className="lg:hidden">
+                  <OriginButton
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onAddToCart(product)}
+                    className="w-full"
+                  >
+                    Add to cart
+                  </OriginButton>
+                </div>
 
               </div>
             )

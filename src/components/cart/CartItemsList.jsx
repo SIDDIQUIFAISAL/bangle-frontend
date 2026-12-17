@@ -1,22 +1,30 @@
-import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Gift, Heart, Minus, Plus, Trash2 } from 'lucide-react'
+import OriginButton from '../common/OriginButton'
+import Checkbox from '../common/Checkbox'
+import { useCart } from '../../context/cart'
+import { useWishlist } from '../../context/wishlist'
+import { formatPrice } from '../../utils/format'
+import { GIFT_WRAP_FEE } from '../../utils/cart'
 
-const CartItemsList = ({
-  cartItems,
-  onUpdateQuantity,
-  onRemoveItem,
-  giftWrapAdded,
-  onToggleGiftWrap,
-}) => {
-  const [wishlistedIds, setWishlistedIds] = useState([])
+const CartItemsList = () => {
+  const { items: cartItems, updateQuantity, removeItem, giftWrap, setGiftWrap } = useCart()
+  const { addToWishlist } = useWishlist()
 
-  const toggleWishlist = (id) => {
-    if (wishlistedIds.includes(id)) {
-      setWishlistedIds(wishlistedIds.filter((item) => item !== id))
-    } else {
-      setWishlistedIds([...wishlistedIds, id])
-    }
+  // Saves the line to the wishlist and takes it out of the bag.
+  const moveToWishlist = (item) => {
+    addToWishlist({
+      id: `cart-${item.productId ?? item.id}`,
+      productId: item.productId ?? item.id,
+      name: item.name,
+      category: item.category,
+      price: item.price,
+      originalPrice: item.originalPrice,
+      image: item.image,
+      color: item.color,
+      size: item.size,
+    })
+    removeItem(item.id)
   }
 
   return (
@@ -41,19 +49,18 @@ const CartItemsList = ({
       {cartItems.length > 0 ? (
         <div className="space-y-4">
           {cartItems.map((item) => {
-            const isWishlisted = wishlistedIds.includes(item.id)
             return (
               <div
                 key={item.id}
-                className="bg-[#F7F5F0] p-4 sm:p-5 rounded-xs border border-stone-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all duration-300 shadow-2xs"
+                className="group bg-[#F7F5F0] p-4 sm:p-5 rounded-2xl border border-stone-200/80 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-start sm:items-center lg:items-start xl:items-center justify-between gap-4 transition-all duration-300 shadow-2xs hover:shadow-md hover:border-stone-300/80"
               >
                 {/* Left Part: Image + Info */}
-                <div className="flex items-center gap-4 flex-1">
-                  <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xs overflow-hidden bg-stone-200 flex-shrink-0">
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl overflow-hidden bg-stone-200 flex-shrink-0">
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
                     />
                   </div>
 
@@ -67,15 +74,15 @@ const CartItemsList = ({
 
                     <div className="flex items-center gap-2 pt-1">
                       <span className="font-medium text-tertiary text-sm">
-                        ₹{item.price.toLocaleString('en-IN')}
+                        {formatPrice(item.price)}
                       </span>
                       {item.originalPrice && (
                         <span className="text-stone-400 line-through text-xs font-light">
-                          ₹{item.originalPrice.toLocaleString('en-IN')}
+                          {formatPrice(item.originalPrice)}
                         </span>
                       )}
                       {item.discountBadge && (
-                        <span className="bg-[#EAE1D3] text-[#8C6D46] text-[10px] uppercase font-semibold px-2 py-0.5 rounded-xs">
+                        <span className="bg-[#EAE1D3] text-[#8C6D46] text-[10px] uppercase font-semibold px-2.5 py-0.5 rounded-full">
                           {item.discountBadge}
                         </span>
                       )}
@@ -84,34 +91,36 @@ const CartItemsList = ({
                 </div>
 
                 {/* Right Part: Quantity Counter + Total + Actions */}
-                <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 sm:gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-200/60">
+                <div className="flex items-center justify-between sm:justify-end lg:justify-between xl:justify-end w-full sm:w-auto lg:w-full xl:w-auto gap-2 min-[360px]:gap-4 sm:gap-6 pt-2 sm:pt-0 lg:pt-3 xl:pt-0 border-t sm:border-t-0 lg:border-t xl:border-t-0 border-stone-200/60">
                   
                   {/* Quantity Counter */}
-                  <div className="flex items-center border border-stone-300 rounded-xs bg-white text-xs">
+                  <div className="flex items-center border border-stone-300 rounded-full bg-white text-xs p-0.5">
                     <button
                       type="button"
-                      onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                      className="p-1.5 text-stone-600 hover:text-tertiary cursor-pointer disabled:opacity-30"
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:text-paper hover:bg-ink transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
                       disabled={item.quantity <= 1}
+                      aria-label="Decrease quantity"
                     >
                       <Minus size={13} />
                     </button>
-                    <span className="w-8 text-center font-medium text-stone-800">
+                    <span className="w-8 text-center font-medium text-stone-800 tabular-nums" aria-label={`Quantity ${item.quantity}`}>
                       {item.quantity}
                     </span>
                     <button
                       type="button"
-                      onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                      className="p-1.5 text-stone-600 hover:text-tertiary cursor-pointer"
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:text-paper hover:bg-ink transition-colors cursor-pointer"
+                      aria-label="Increase quantity"
                     >
                       <Plus size={13} />
                     </button>
                   </div>
 
                   {/* Line Total */}
-                  <div className="text-right min-w-[75px]">
+                  <div className="text-right min-w-[64px]">
                     <span className="font-sans font-medium text-sm text-tertiary">
-                      ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                      {formatPrice(item.price * item.quantity)}
                     </span>
                   </div>
 
@@ -119,20 +128,19 @@ const CartItemsList = ({
                   <div className="flex items-center gap-2 text-stone-400">
                     <button
                       type="button"
-                      onClick={() => toggleWishlist(item.id)}
-                      className="p-1.5 hover:text-red-500 transition-colors cursor-pointer"
-                      title="Move to Wishlist"
+                      onClick={() => moveToWishlist(item)}
+                      className="w-9 h-9 rounded-full flex items-center justify-center bg-white/70 hover:bg-white hover:scale-110 hover:text-red-500 transition-all cursor-pointer"
+                      title="Move to wishlist"
+                      aria-label={`Move ${item.name} to wishlist`}
                     >
-                      <Heart
-                        size={16}
-                        className={isWishlisted ? 'fill-red-500 text-red-500' : 'text-stone-500'}
-                      />
+                      <Heart size={16} className="text-stone-500" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => onRemoveItem(item.id)}
-                      className="p-1.5 hover:text-stone-900 transition-colors cursor-pointer"
-                      title="Remove Item"
+                      onClick={() => removeItem(item.id)}
+                      className="w-9 h-9 rounded-full flex items-center justify-center bg-white/70 hover:bg-white hover:scale-110 hover:text-stone-900 transition-all cursor-pointer"
+                      title="Remove item"
+                      aria-label={`Remove ${item.name} from bag`}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -145,40 +153,31 @@ const CartItemsList = ({
           })}
         </div>
       ) : (
-        <div className="text-center py-12 bg-[#F7F5F0] rounded-xs border border-stone-200">
+        <div className="text-center py-12 bg-[#F7F5F0] rounded-2xl border border-stone-200">
           <p className="font-serif text-lg text-stone-600">Your shopping cart is empty.</p>
-          <Link
-            to="/"
-            className="mt-3 inline-block text-xs uppercase tracking-widest text-[#B58A5A] underline font-medium cursor-pointer"
-          >
-            Explore Collections
-          </Link>
+          <OriginButton as={Link} to="/" variant="outline" size="sm" className="mt-4">
+            Explore collections
+          </OriginButton>
         </div>
       )}
 
-      {/* Gift Wrap Add-on Box */}
-      <div className="bg-[#F7F5F0] p-4 sm:p-5 rounded-xs border border-stone-200/80 flex items-center justify-between gap-4 font-sans shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#B58A5A] flex-shrink-0">
-            <Gift size={20} strokeWidth={1.5} />
-          </div>
-          <div>
-            <h4 className="text-xs font-semibold text-stone-800">
-              Add a gift wrap for ₹99
-            </h4>
-            <p className="text-[11px] text-stone-500 font-light">
-              Make it extra special
-            </p>
-          </div>
-        </div>
-
-        <input
-          type="checkbox"
-          checked={giftWrapAdded}
-          onChange={onToggleGiftWrap}
-          className="w-4 h-4 rounded-xs accent-[#1B1B1B] border-stone-300 cursor-pointer"
-        />
-      </div>
+      {/* Gift Wrap Add-on Box (the whole row toggles the checkbox) */}
+      {cartItems.length > 0 && (
+        <label className="bg-[#F7F5F0] p-4 sm:p-5 rounded-2xl border border-stone-200/80 flex items-center justify-between gap-4 font-sans shadow-2xs cursor-pointer hover:border-stone-300/80 transition-colors">
+          <span className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-full bg-[#EFECE6] flex items-center justify-center text-[#B58A5A] flex-shrink-0">
+              <Gift size={20} strokeWidth={1.5} />
+            </span>
+            <span>
+              <span className="block text-xs font-semibold text-stone-800">
+                Add a gift wrap for {formatPrice(GIFT_WRAP_FEE)}
+              </span>
+              <span className="block text-[11px] text-stone-500 font-light">Make it extra special</span>
+            </span>
+          </span>
+          <Checkbox checked={giftWrap} onChange={(e) => setGiftWrap(e.target.checked)} />
+        </label>
+      )}
 
     </div>
   )

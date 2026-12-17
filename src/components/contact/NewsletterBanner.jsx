@@ -1,20 +1,9 @@
-import React, { useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
+import OriginButton from '../common/OriginButton'
+import { useNewsletterSignup } from '../../hooks/useNewsletterSignup'
 
 const NewsletterBanner = () => {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
-
-  const handleSubscribe = (e) => {
-    e.preventDefault()
-    if (email) {
-      setSubscribed(true)
-      setTimeout(() => {
-        setSubscribed(false)
-        setEmail('')
-      }, 4000)
-    }
-  }
+  const { email, setEmail, status, error, submit } = useNewsletterSignup()
 
   return (
     <section className="relative bg-[#F5F2ED] py-12 sm:py-16 overflow-hidden border-b border-stone-200">
@@ -35,36 +24,36 @@ const NewsletterBanner = () => {
 
             {/* Subscription Form */}
             <div className="pt-3 max-w-md">
-              {subscribed ? (
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-xs flex items-center gap-2 text-xs font-sans">
+              {status === 'sent' ? (
+                <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3 rounded-2xl flex items-center gap-2 text-xs font-sans">
                   <Check size={16} className="text-emerald-600" />
                   <span>You're subscribed! Check your inbox for exclusive updates.</span>
                 </div>
               ) : (
-                <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
+                <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="email"
+                    aria-label="Email address"
+                    autoComplete="email"
                     required
                     placeholder="Your email address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="flex-1 px-4 py-2.5 text-xs font-sans bg-white rounded-xs border border-stone-300 focus:outline-none focus:border-tertiary text-tertiary placeholder:text-stone-400"
+                    className="flex-1 min-w-0 h-12 px-5 text-sm font-sans bg-white rounded-full border border-stone-300 hover:border-stone-400 focus:outline-none focus:border-ink focus:ring-2 focus:ring-ink/10 transition-colors text-tertiary placeholder:text-stone-400"
                   />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2 bg-[#1B1B1B] text-white px-6 py-2.5 text-xs font-sans tracking-[0.15em] uppercase font-medium hover:bg-[#333] transition-colors cursor-pointer shadow-2xs group flex-shrink-0"
-                  >
-                    <span>Subscribe</span>
-                    <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-                  </button>
+                  <OriginButton type="submit" variant="solid" className="group flex-shrink-0" disabled={status === 'sending'}>
+                    {status === 'sending' ? 'Sending…' : 'Subscribe'}
+                    <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                  </OriginButton>
                 </form>
               )}
+              {status === 'error' && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
             </div>
           </div>
 
           {/* Right Decorative Jewelry Image */}
           <div className="lg:col-span-4 hidden lg:flex justify-end">
-            <div className="w-48 h-32 rounded-xs overflow-hidden shadow-sm border border-stone-200 bg-stone-200">
+            <div className="w-48 h-32 rounded-2xl overflow-hidden shadow-sm border border-stone-200 bg-stone-200">
               <img
                 src="https://images.unsplash.com/photo-1622398925373-3f91b1e275f5?auto=format&fit=crop&w=600&q=80"
                 alt="Gold Jewelry Feature"
