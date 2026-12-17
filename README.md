@@ -1,54 +1,108 @@
-# Maison Ora storefront
+# Maison Ora
 
-Front end for Maison Ora, a clothing, jewelry and toys store. React 19, Vite, Tailwind CSS 4 and React Router 7. There is no backend yet: products, cart and wishlist start from sample data in `src/data`.
+Online store for clothing, jewelry and toys: the customer-facing store, the admin panel and the API, in one repository. Everything is free and open source.
 
-## Scripts
+| App | Folder | Address in development | Built with |
+|---|---|---|---|
+| Store | `apps/store` | http://localhost:5173 | React 19, Vite, Tailwind CSS 4, React Router 7 |
+| Admin panel | `apps/admin` | http://localhost:5174 | React 19, TypeScript, shadcn/ui, TanStack Query, React Hook Form |
+| API | `apps/api` | http://localhost:4000/api | Node.js 22, TypeScript, Express 5, Prisma, SQLite (PostgreSQL in production) |
+| Shared rules | `packages/shared` | – | Zod schemas, roles, order statuses, money helpers used by all three |
+
+## First-time setup
 
 ```bash
-npm install
-npm run dev      # local dev server (http://localhost:5173)
-npm run lint     # ESLint
-npm run build    # production build into dist/
-npm run preview  # serve the production build
+npm install                                  # installs every app (npm workspaces)
+cp apps/api/.env.example apps/api/.env       # then fill in JWT_SECRET and SEED_ADMIN_PASSWORD
+npm run db:migrate -w @maison-ora/api        # creates the database tables
+npm run db:seed -w @maison-ora/api           # owner account + the store's sample products
 ```
 
-## Folder structure
+Sign in to the admin panel with `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` from `apps/api/.env`.
+
+## Everyday scripts (run from the repo root)
+
+```bash
+npm run dev            # API, admin and store together
+npm run dev:api        # just the API     (http://localhost:4000)
+npm run dev:admin      # just the admin   (http://localhost:5174, /api is proxied to the API)
+npm run dev:store      # just the store   (http://localhost:5173)
+
+npm test               # all automated tests
+npm run lint           # ESLint for store and admin
+npm run typecheck      # TypeScript checks for api, admin and shared
+npm run build          # production builds
+
+npm run db:studio -w @maison-ora/api   # browse and edit the database in the browser
+npm run db:reset -w @maison-ora/api    # wipe the dev database and re-seed it
+```
+
+## How the pieces fit
 
 ```
-src/
+apps/
+  api/
+    prisma/schema.prisma    Database tables (one readable file); migrations/ holds every change
+    prisma/seed.ts          Dev data: owner account + the store's sample catalogue
+    src/app.ts              Express app: security headers, CORS, logging, routes, error handler
+    src/config/env.ts       Every setting checked at startup
+    src/lib/                Database client, errors, logger, passwords (Argon2), login tokens, activity log
+    src/middleware/         requireAdmin, requirePermission (roles), originCheck (CSRF)
+    src/modules/<area>/     One folder per area: routes + service (auth, stats, health; products and orders next)
+    tests/                  Vitest + Supertest; runs against a separate, freshly migrated test database
+  admin/
+    src/components/ui/      shadcn/ui components (generated with the shadcn CLI, ours to edit)
+    src/features/<area>/    Data hooks and logic per area (auth so far)
+    src/pages/              One component per screen
+    src/layouts/            Sidebar layout and page titles
+    src/lib/api.ts          The one place the admin talks to the API
+  store/
+    src/…                   See "Store" below
+packages/
+  shared/src/               Rules used by every app: money (paise), roles and permissions, order status steps, schemas
+docs/design/                Design reference (PDF and slices)
+```
+
+### Rules the code follows
+
+- **Money is whole paise** (₹4,299 = `429900`) everywhere in the API and database. Convert only for display (`formatPaise`).
+- **The server calculates totals.** Prices from a browser are never trusted.
+- **Rules live once in `packages/shared`** (validation, roles, order steps) and are imported by the API and the admin panel.
+- **Every admin request is checked on the server**: the login cookie is verified and the admin is reloaded from the database, so a deactivated account or changed role takes effect at once.
+- **Errors have one shape**: `{ error: { code, message, fields? } }`, with field errors ready for forms.
+
+### Admin security
+
+- Passwords hashed with Argon2id; never stored or logged in plain text.
+- Login cookie is `httpOnly` (page scripts can't read it), `SameSite=Lax`, and `Secure` in production; sessions last 8 hours.
+- 5 wrong passwords lock the account for 15 minutes; sign-in is also rate-limited per IP.
+- A wrong password and an unknown email get the same answer in the same time.
+- Requests that change data must come from our own sites (CSRF check), and CORS allows only the store and admin.
+- Roles: **Owner** (everything), **Manager** (products, orders, customers), **Staff** (orders and messages). See `packages/shared/src/roles.ts`.
+- Sign-ins, lockouts and (soon) every change are written to the activity log.
+
+### Moving to PostgreSQL
+
+Change `provider = "sqlite"` to `"postgresql"` in `apps/api/prisma/schema.prisma`, swap `@prisma/adapter-better-sqlite3` for `@prisma/adapter-pg` in `apps/api/src/lib/prisma.ts`, set `DATABASE_URL` to the PostgreSQL address and run the migrations.
+
+## Store
+
+The store still runs on sample data in `apps/store/src/data`; it will switch to the API section by section.
+
+```
+apps/store/src/
   pages/          One component per route (Home, Women, Men, Toys, Jewelry, Collections, About, Contact, Cart, Checkout, 404)
   routes/         AppRoutes: the route table and scroll reset
-  components/
-    common/       Shared UI: OriginButton (hover-fill pill button), Checkbox
-    layout/       TopBar, NavBar, SearchOverlay, Footer
-    home/         Home page sections
-    catalog/      Department listing page: filters, sort, product card, pagination
-    cart/         Cart page sections
-    checkout/     Checkout form, order summary and order confirmation
-    contact/      Contact page sections and the newsletter banner
-    wishlist/     Wishlist drawer
-    motion/       Smooth scrolling and reveal-on-scroll
-  context/        App state: cart and wishlist (Provider components + useCart / useWishlist hooks)
+  components/     common, layout, home, catalog, cart, checkout, contact, wishlist, motion
+  context/        Cart and wishlist state (Provider components + useCart / useWishlist hooks)
   hooks/          useUrlFilter (filters from the URL), useNewsletterSignup
   services/       API boundary: form submissions and order placement
-  utils/          Pure helpers: price formatting, cart totals, checkout validation
+  utils/          Price formatting, cart totals, checkout validation
   data/           Sample catalogue and page content
-docs/design/      Design reference (PDF and slices), not shipped with the site
 ```
 
 All department pages (`/women`, `/men`, `/toys`, `/jewelry`, `/collections`) render `pages/CatalogPage.jsx` with a config from `src/data`.
 
-## Connecting a backend
+**Where the API plugs in:** catalogue imports in `src/data/*Data.js`; cart and wishlist in `context/`; orders and payment in `services/orders.js` (`placeOrder`); forms in `services/forms.js`. Footer entries in `footerLinks` with `href: null` stay hidden until a page exists.
 
-- **Catalogue:** each department's products, categories and filter options are exported from `src/data/*Data.js`. Keep the same object shapes (`id`, `name`, `category`, `price`, `originalPrice`, `image`, `colors`, `size`, `occasion`) and replace the imports with fetched data.
-- **Cart and wishlist:** `context/CartProvider.jsx` and `context/WishlistProvider.jsx` start from `initialCartItems` and `initialWishlistItems`. Load and save there. Totals come from `utils/cart.js`.
-- **Orders and payment:** `services/orders.js` `placeOrder` receives contact, address, payment method, items and totals. Connect the order API and payment gateway there; checkout validation rules are in `utils/checkout.js`.
-- **Forms:** `services/forms.js` holds `submitContactMessage` and `subscribeToNewsletter`. Replace their bodies with real requests; the forms already show sending, success and error states.
-- **Footer links:** entries in `footerLinks` (`src/data/landingData.js`) with `href: null` are hidden until a page or URL exists.
-
-## Links into filtered pages
-
-Pages read filters from the URL, so links can open a pre-filtered view:
-
-- `/women?category=sarees`, `/toys?age=3-5`, `/collections?occasion=wedding`
-- `/contact?topic=returns` (topics: `order`, `custom`, `sizing`, `returns`, `general`) opens the contact form with that subject chosen
+**Links into filtered pages:** `/women?category=sarees`, `/toys?age=3-5`, `/collections?occasion=wedding`, and `/contact?topic=returns` (topics: `order`, `custom`, `sizing`, `returns`, `general`).

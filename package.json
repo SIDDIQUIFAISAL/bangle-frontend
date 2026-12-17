@@ -1,31 +1,25 @@
 {
-  "name": "bangle-frontend",
+  "name": "maison-ora",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "description": "Maison Ora: storefront, admin panel and API in one repository",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "lucide-react": "^1.31.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2",
-    "tailwindcss": "^4.3.3"
+    "dev": "concurrently -n api,admin,store -c blue,magenta,green \"npm:dev:api\" \"npm:dev:admin\" \"npm:dev:store\"",
+    "dev:store": "npm run dev -w @maison-ora/store",
+    "dev:admin": "npm run dev -w @maison-ora/admin",
+    "dev:api": "npm run dev -w @maison-ora/api",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.4",
-    "eslint": "^10.8.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.3",
-    "globals": "^17.7.0",
-    "vite": "^8.2.0"
+    "concurrently": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -22,3 +22,18 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files with secrets (commit .env.example instead)
+.env
+.env.*
+!.env.example
+
+# Local databases and uploads
+*.db
+*.db-journal
+apps/api/uploads/
+apps/api/src/generated/
+
+# Local tool settings
+.claude/
+.dist/

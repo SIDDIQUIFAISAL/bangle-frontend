@@ -1,0 +1,239 @@
+// Maison Ora database schema.
+//
+// Conventions
+// - Money is stored as whole paise (Int): ₹4,299 = 429900. Never floats.
+// - Status/role fields are strings checked against the lists in @maison-ora/shared
+//   (works on SQLite in development and PostgreSQL in production).
+// - Products and admins are never hard-deleted while orders reference them:
+//   products are ARCHIVED, admins are deactivated.
+// - Orders keep a snapshot of each item (name, price, size, image) so later
+//   product edits never change past orders.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ───────────── Staff ─────────────
+
+model Admin {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String
+  passwordHash   String
+  role           String    @default("STAFF") // OWNER | MANAGER | STAFF
+  isActive       Boolean   @default(true)
+  failedLogins   Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  // Bumped on logout-everywhere or password change; tokens carrying an older value stop working.
+  tokenVersion   Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  activity       ActivityLog[]
+  statusChanges  OrderStatusEvent[]
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  admin      Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action     String   // e.g. "product.update", "order.status", "admin.login"
+  entityType String?
+  entityId   String?
+  details    String?  // JSON text of what changed
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// ───────────── Catalogue ─────────────
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String
+  department  String    // WOMEN | MEN | TOYS | JEWELRY | COLLECTIONS
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products    Product[]
+
+  @@unique([department, slug])
+}
+
+model Product {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  description    String    @default("")
+  department     String
+  categoryId     String?
+  category       Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  status         String    @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
+  price          Int       // paise
+  compareAtPrice Int?      // paise; original price shown struck through
+  badge          String?   // e.g. "New", "Bestseller"
+  occasion       String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  variants       ProductVariant[]
+  images         ProductImage[]
+  orderItems     OrderItem[]
+
+  @@index([department, status])
+  @@index([categoryId])
+}
+
+/// One sellable version of a product: a colour × size combination with its own stock.
+model ProductVariant {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String   @unique
+  color      String
+  colorHex   String?
+  size       String
+  stock      Int      @default(0)
+  price      Int?     // paise; overrides the product price when set
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@unique([productId, color, size])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String   @default("")
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, position])
+}
+
+// ───────────── Customers & orders ─────────────
+
+model Customer {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  phone        String?
+  passwordHash String?  // null for guest checkouts
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders       Order[]
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  number        String   @unique // shown to customers, e.g. MO-2026-000123
+  customerId    String?
+  customer      Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status        String   @default("PLACED")
+  paymentMethod String   // UPI | CARD | NETBANKING | COD
+  paymentStatus String   @default("PENDING") // PENDING | PAID | REFUNDED
+
+  // Contact and delivery details as entered at checkout
+  email         String
+  phone         String
+  fullName      String
+  addressLine1  String
+  addressLine2  String   @default("")
+  city          String
+  state         String
+  pin           String
+
+  // Totals in paise, all calculated on the server
+  subtotal      Int
+  discount      Int      @default(0)
+  giftWrapFee   Int      @default(0)
+  deliveryFee   Int      @default(0)
+  taxIncluded   Int      @default(0)
+  total         Int
+
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  items         OrderItem[]
+  statusEvents  OrderStatusEvent[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+/// Snapshot of what was bought, frozen at order time.
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId      String?
+  variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  name           String
+  sku            String
+  color          String
+  size           String
+  image          String   @default("")
+  unitPrice      Int      // paise
+  compareAtPrice Int?
+  quantity       Int
+  lineTotal      Int      // unitPrice × quantity
+
+  @@index([orderId])
+}
+
+model OrderStatusEvent {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  note       String   @default("")
+  adminId    String?
+  admin      Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+// ───────────── Messages ─────────────
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  fullName  String
+  email     String
+  phone     String   @default("")
+  subject   String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
