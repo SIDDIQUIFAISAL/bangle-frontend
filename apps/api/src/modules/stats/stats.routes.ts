@@ -20,7 +20,7 @@ adminStatsRouter.get('/overview', async (_req, res) => {
       }),
       prisma.productVariant.count({ where: { isActive: true, stock: 0, product: { status: 'ACTIVE' } } }),
       prisma.productVariant.aggregate({ _sum: { stock: true }, where: { isActive: true } }),
-      prisma.order.aggregate({ _count: { _all: true }, _sum: { total: true }, where: { createdAt: { gte: startOfToday } } }),
+      prisma.order.aggregate({ _count: { _all: true }, _sum: { total: true }, where: { createdAt: { gte: startOfToday }, status: { notIn: ['CANCELLED', 'RETURNED'] } } }),
       prisma.order.count({ where: { status: { in: ['PLACED', 'CONFIRMED', 'PACKED'] } } }),
       prisma.contactMessage.count({ where: { isRead: false } }),
       prisma.productVariant.findMany({

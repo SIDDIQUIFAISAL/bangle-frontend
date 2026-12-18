@@ -9,7 +9,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       DATABASE_URL: 'file:./test.db',
       JWT_SECRET: 'test-secret-that-is-long-enough-for-hs256-signing',
-      CORS_ORIGINS: 'http://localhost:5174',
+      CORS_ORIGINS: 'http://localhost:5173,http://localhost:5174',
       UPLOADS_DIR: 'test-uploads',
     },
   },
