@@ -3,7 +3,8 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeOffIcon, LockKeyholeIcon, TriangleAlertIcon } from 'lucide-react'
+import { LockKeyholeIcon, TriangleAlertIcon } from 'lucide-react'
+import { PasswordInput } from '@/components/password-input'
 import type { z } from 'zod'
 import { adminLoginSchema } from '@maison-ora/shared'
 import { ApiError } from '@/lib/api'
@@ -26,7 +27,6 @@ export function LoginPage() {
   const from = (location.state as { from?: string } | null)?.from ?? '/'
   const me = useQuery(meQuery)
   const login = useLogin()
-  const [showPassword, setShowPassword] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
   const form = useForm<LoginForm, unknown, LoginValues>({
@@ -105,27 +105,12 @@ export function LoginPage() {
 
                   <Field data-invalid={!!errors.password}>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <div className="relative">
-                      <Input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        className="pr-10"
-                        aria-invalid={!!errors.password}
-                        {...form.register('password')}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
-                        onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        aria-pressed={showPassword}
-                      >
-                        {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                      </Button>
-                    </div>
+                    <PasswordInput
+                      id="password"
+                      autoComplete="current-password"
+                      aria-invalid={!!errors.password}
+                      {...form.register('password')}
+                    />
                     <FieldError errors={[errors.password]} />
                   </Field>
 

@@ -14,7 +14,9 @@ export const PERMISSIONS = {
   'orders:read': ['OWNER', 'MANAGER', 'STAFF'],
   'orders:write': ['OWNER', 'MANAGER', 'STAFF'],
   'customers:read': ['OWNER', 'MANAGER'],
+  'customers:write': ['OWNER', 'MANAGER'],
   'messages:read': ['OWNER', 'MANAGER', 'STAFF'],
+  'messages:delete': ['OWNER', 'MANAGER'],
   'stats:read': ['OWNER', 'MANAGER', 'STAFF'],
 } as const satisfies Record<string, readonly AdminRole[]>
 

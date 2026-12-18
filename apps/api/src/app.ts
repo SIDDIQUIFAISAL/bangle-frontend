@@ -16,6 +16,11 @@ import { catalogRouter } from './modules/catalog/catalog.routes.ts'
 import { adminUploadsRouter } from './modules/uploads/uploads.routes.ts'
 import { uploadsDir } from './lib/media.ts'
 import { adminOrdersRouter, ordersRouter } from './modules/orders/orders.routes.ts'
+import { formsRouter } from './modules/forms/forms.routes.ts'
+import { adminCustomersRouter } from './modules/customers/customers.routes.ts'
+import { adminMessagesRouter } from './modules/messages/messages.routes.ts'
+import { adminSubscribersRouter } from './modules/subscribers/subscribers.routes.ts'
+import { adminAdminsRouter } from './modules/admins/admins.routes.ts'
 
 export const createApp = () => {
   const app = express()
@@ -49,12 +54,17 @@ export const createApp = () => {
   app.use('/api/health', healthRouter)
   app.use('/api/catalog', catalogRouter)
   app.use('/api/orders', ordersRouter)
+  app.use('/api/forms', formsRouter)
   app.use('/api/admin/auth', adminAuthRouter)
   app.use('/api/admin/stats', adminStatsRouter)
   app.use('/api/admin/products', adminProductsRouter)
   app.use('/api/admin/categories', adminCategoriesRouter)
   app.use('/api/admin/uploads', adminUploadsRouter)
   app.use('/api/admin/orders', adminOrdersRouter)
+  app.use('/api/admin/customers', adminCustomersRouter)
+  app.use('/api/admin/messages', adminMessagesRouter)
+  app.use('/api/admin/subscribers', adminSubscribersRouter)
+  app.use('/api/admin/admins', adminAdminsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

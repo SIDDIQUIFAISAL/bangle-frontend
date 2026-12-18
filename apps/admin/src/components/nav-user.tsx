@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronsUpDownIcon, LogOutIcon } from 'lucide-react'
+import { ChevronsUpDownIcon, KeyRoundIcon, LogOutIcon } from 'lucide-react'
+import { ChangePasswordDialog } from '@/components/change-password-dialog'
 import { toast } from 'sonner'
 import { meQuery, ROLE_LABELS, useLogout } from '@/features/auth/auth'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -27,6 +29,7 @@ export function NavUser() {
   const { isMobile } = useSidebar()
   const logout = useLogout()
   const navigate = useNavigate()
+  const [changingPassword, setChangingPassword] = useState(false)
 
   if (!admin) return null
 
@@ -67,12 +70,17 @@ export function NavUser() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setChangingPassword(true)}>
+              <KeyRoundIcon />
+              Change password
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={signOut} disabled={logout.isPending}>
               <LogOutIcon />
               Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <ChangePasswordDialog open={changingPassword} onOpenChange={setChangingPassword} />
       </SidebarMenuItem>
     </SidebarMenu>
   )

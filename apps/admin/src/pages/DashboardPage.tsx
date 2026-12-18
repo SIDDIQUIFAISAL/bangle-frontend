@@ -1,10 +1,10 @@
-import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangleIcon, BoxesIcon, InboxIcon, PackageIcon, RefreshCwIcon, ShoppingBagIcon } from 'lucide-react'
 import { formatPaise } from '@maison-ora/shared'
 import { api } from '@/lib/api'
 import { meQuery } from '@/features/auth/auth'
 import { usePageTitle } from '@/layouts/page-title'
+import { SalesChart } from '@/components/sales-chart'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -104,6 +104,8 @@ export function DashboardPage() {
               hint="From the contact form"
             />
           </div>
+
+          <SalesChart />
 
           <Card>
             <CardHeader>
@@ -211,18 +213,5 @@ function LowStockTable({ items }: { items: Overview['lowStockItems'] | undefined
             ))}
       </TableBody>
     </Table>
-  )
-}
-
-export function NotFoundPage() {
-  usePageTitle('Page not found')
-  return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-20 text-center">
-      <h2 className="text-xl font-semibold">This page doesn't exist</h2>
-      <p className="text-sm text-muted-foreground">The link may be old, or the section hasn't been built yet.</p>
-      <Button asChild>
-        <Link to="/">Back to the dashboard</Link>
-      </Button>
-    </div>
   )
 }

@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { z } from 'zod'
 import { prisma } from '../../lib/prisma.ts'
 import { requireAdmin, requirePermission } from '../../middleware/auth.ts'
 
@@ -68,4 +69,33 @@ adminStatsRouter.get('/overview', async (_req, res) => {
       stock: v.stock,
     })),
   })
+})
+
+/** Orders and sales per day for the dashboard chart. Cancelled and returned orders are left out. */
+adminStatsRouter.get('/sales', async (req, res) => {
+  const { days } = z.object({ days: z.coerce.number().int().min(7).max(90).default(14) }).parse(req.query)
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+  start.setDate(start.getDate() - (days - 1))
+
+  const orders = await prisma.order.findMany({
+    where: { createdAt: { gte: start }, status: { notIn: ['CANCELLED', 'RETURNED'] } },
+    select: { createdAt: true, total: true },
+  })
+
+  const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const series = new Map<string, { date: string; orders: number; revenue: number }>()
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start)
+    d.setDate(start.getDate() + i)
+    series.set(dayKey(d), { date: dayKey(d), orders: 0, revenue: 0 })
+  }
+  for (const order of orders) {
+    const day = series.get(dayKey(order.createdAt))
+    if (day) {
+      day.orders += 1
+      day.revenue += order.total
+    }
+  }
+  res.json({ days: [...series.values()] })
 })

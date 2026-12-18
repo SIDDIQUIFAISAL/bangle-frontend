@@ -5,6 +5,9 @@
  */
 const BASE_URL = `${import.meta.env.VITE_API_URL ?? ''}/api`
 
+/** Full address of an API path, for plain links such as file downloads. */
+export const apiUrl = (path: string) => `${BASE_URL}${path}`
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
