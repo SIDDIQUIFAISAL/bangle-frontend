@@ -11,11 +11,22 @@ import { useCart } from '../context/cart'
 import { emptyCheckout, normalizePhone, validateCheckout } from '../utils/checkout'
 import { placeOrder } from '../services/orders'
 import { smoothScrollTo } from '../components/motion/smoothScroll'
+import CartNotice from '../components/cart/CartNotice'
+import { useBagRefresh } from '../hooks/useBagRefresh'
 
 const FORM_ID = 'checkout-form'
 
+/** The API names fields like "contact.email" or "address.pin"; the form uses the last part. */
+const formFieldErrors = (fields) =>
+  Object.fromEntries(
+    Object.entries(fields)
+      .filter(([key]) => /^(contact|address)\.|^paymentMethod$/.test(key))
+      .map(([key, message]) => [key.split('.').pop(), message])
+  )
+
 const CheckoutPage = () => {
-  const { items, totals, clearCart } = useCart()
+  const { items, totals, giftWrap, clearCart, refreshCart } = useCart()
+  useBagRefresh()
   const [values, setValues] = useState(emptyCheckout)
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false) // after the first try, re-check fields as they change
@@ -54,12 +65,16 @@ const CheckoutPage = () => {
         state: values.state,
         pin: values.pin.trim(),
       }
-      const result = await placeOrder({ contact, address, paymentMethod: values.paymentMethod, items, totals })
-      setOrder({ ...result, contact, address, paymentMethod: values.paymentMethod, itemCount: totals.itemCount })
+      const receipt = await placeOrder({ contact, address, paymentMethod: values.paymentMethod, giftWrap, items })
+      setOrder(receipt)
       clearCart()
       window.scrollTo({ top: 0 })
     } catch (err) {
       setSubmitError(err.message || 'We could not place your order. Please try again.')
+      const fieldErrors = formFieldErrors(err.fields ?? {})
+      if (Object.keys(fieldErrors).length) setErrors(fieldErrors)
+      // Stock or availability changed: bring the bag up to date so the shopper sees what's left
+      if (err.status === 409) refreshCart().catch(() => {})
     } finally {
       setPlacing(false)
     }
@@ -89,6 +104,7 @@ const CheckoutPage = () => {
           <span className="text-tertiary font-medium">Checkout</span>
         </nav>
         <h1 className="mt-3 mb-8 font-serif text-3xl sm:text-4xl text-tertiary font-light">Checkout</h1>
+        <CartNotice className="mb-6" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           <div className="lg:col-span-7 xl:col-span-8">
             <CheckoutForm id={FORM_ID} values={values} errors={errors} onChange={handleChange} onSubmit={handleSubmit} />

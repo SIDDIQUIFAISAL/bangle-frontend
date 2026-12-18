@@ -1,14 +1,14 @@
 import CatalogPage from './CatalogPage'
-import { womenCategories, womenFilterOptions, womenProducts } from '../data/womenData'
+import { womenFilterOptions } from '../data/womenData'
 import { womenPage } from '../data/departmentPages'
+import { DEPARTMENT } from '../services/catalog'
 
 const womenConfig = {
+  department: DEPARTMENT.women,
   breadcrumb: 'Women',
   collectionTitle: 'All womenswear',
   ...womenPage,
-  categories: womenCategories,
   filterOptions: womenFilterOptions,
-  products: womenProducts,
 }
 
 const WomenPage = () => <CatalogPage config={womenConfig} />

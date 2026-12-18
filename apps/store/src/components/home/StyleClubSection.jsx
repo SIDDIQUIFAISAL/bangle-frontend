@@ -1,9 +1,10 @@
 import OriginButton from '../common/OriginButton'
 import { useNewsletterSignup } from '../../hooks/useNewsletterSignup'
+import HoneypotField from '../common/HoneypotField'
 
 // Newsletter sign-up as a plain ruled form.
 const StyleClubSection = () => {
-  const { email, setEmail, status, error, submit } = useNewsletterSignup()
+  const { email, setEmail, status, error, submit, honeypot } = useNewsletterSignup()
 
   return (
     <section className="bg-secondary py-16 sm:py-24" aria-labelledby="newsletter-heading">
@@ -23,7 +24,8 @@ const StyleClubSection = () => {
               Thank you. Your 10% code is on its way to {email}.
             </p>
           ) : (
-            <form onSubmit={submit} className="font-sans">
+            <form onSubmit={submit} className="relative font-sans">
+                  <HoneypotField {...honeypot} />
               <label htmlFor="newsletter-email" className="text-sm text-muted">
                 Email address
               </label>

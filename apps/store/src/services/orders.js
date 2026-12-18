@@ -1,22 +1,30 @@
-/**
- * Order placement. This is the one place to connect the order API and the
- * payment gateway (e.g. Razorpay, PayU, Cashfree).
- *
- * There is no backend yet: the order is checked and given a local order number
- * after a short delay, so the checkout can show its placing and confirmation
- * states. A real version should POST the order, and for online payment methods
- * open the gateway's checkout before resolving. Throw on failure; the checkout
- * page shows the error message.
- */
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+import { apiFetch } from './api'
 
-export async function placeOrder({ contact, address, paymentMethod, items, totals }) {
-  if (!items?.length) throw new Error('Your bag is empty.')
-  if (!contact?.email || !address?.pin || !paymentMethod) throw new Error('Please complete all required details.')
-  await wait(700)
+/**
+ * Places the order with the API. The API reads prices from the store's own
+ * records, reserves the stock and works out the total, so nothing the browser
+ * sends about money is trusted. Returns the receipt, with money in rupees.
+ *
+ * Online payment methods are added here when a payment gateway is connected.
+ */
+export async function placeOrder({ contact, address, paymentMethod, giftWrap, items }) {
+  const receipt = await apiFetch('/orders', {
+    method: 'POST',
+    body: {
+      contact,
+      address,
+      paymentMethod,
+      giftWrap,
+      items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+    },
+  })
   return {
-    orderNumber: `MO${Date.now().toString().slice(-8)}`,
-    placedAt: new Date().toISOString(),
-    total: totals.total,
+    orderNumber: receipt.number,
+    placedAt: receipt.placedAt,
+    paymentMethod: receipt.paymentMethod,
+    email: receipt.email,
+    address: { fullName: receipt.fullName, ...receipt.address },
+    itemCount: receipt.items.reduce((sum, i) => sum + i.quantity, 0),
+    total: receipt.totals.total / 100,
   }
 }

@@ -4,7 +4,7 @@ import OriginButton from '../common/OriginButton'
 import { paymentMethods } from '../../data/checkoutData'
 import { formatPrice } from '../../utils/format'
 
-/** Thank-you screen shown after an order is placed. `order` comes from placeOrder plus the submitted details. */
+/** Thank-you screen shown after an order is placed. `order` is the receipt from placeOrder. */
 const OrderConfirmation = ({ order }) => {
   const payment = paymentMethods.find((m) => m.id === order.paymentMethod)?.label
 
@@ -16,8 +16,8 @@ const OrderConfirmation = ({ order }) => {
         Thank you, {order.address.fullName.split(' ')[0]}.
       </h1>
       <p className="mt-4 text-sm text-stone-600">
-        Your order <span className="font-semibold text-ink">{order.orderNumber}</span> is confirmed. We have sent the
-        details to <span className="text-ink">{order.contact.email}</span>.
+        Your order <span className="font-semibold text-ink">{order.orderNumber}</span> is confirmed. Keep this number
+        handy if you contact us about it; we'll reach you at <span className="text-ink">{order.email}</span> with any updates.
       </p>
 
       <dl className="mt-10 text-left bg-[#F7F5F0] rounded-2xl border border-stone-200/80 divide-y divide-stone-200 text-sm">

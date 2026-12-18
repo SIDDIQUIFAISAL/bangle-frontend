@@ -6,23 +6,24 @@ import { useCart } from '../../context/cart'
 import { useWishlist } from '../../context/wishlist'
 import { formatPrice } from '../../utils/format'
 import { GIFT_WRAP_FEE } from '../../utils/cart'
+import { productHref } from '../../services/catalog'
 
 const CartItemsList = () => {
   const { items: cartItems, updateQuantity, removeItem, giftWrap, setGiftWrap } = useCart()
   const { addToWishlist } = useWishlist()
 
-  // Saves the line to the wishlist and takes it out of the bag.
+  // Saves the line to the wishlist, remembering the chosen colour and size, and takes it out of the bag.
   const moveToWishlist = (item) => {
     addToWishlist({
-      id: `cart-${item.productId ?? item.id}`,
-      productId: item.productId ?? item.id,
+      id: item.slug,
+      productId: item.productId,
+      slug: item.slug,
       name: item.name,
       category: item.category,
       price: item.price,
       originalPrice: item.originalPrice,
       image: item.image,
-      color: item.color,
-      size: item.size,
+      variants: [{ id: item.variantId, color: item.color, size: item.size, price: item.price, stock: item.maxQuantity }],
     })
     removeItem(item.id)
   }
@@ -56,17 +57,17 @@ const CartItemsList = () => {
               >
                 {/* Left Part: Image + Info */}
                 <div className="flex items-center gap-4 flex-1 min-w-0">
-                  <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl overflow-hidden bg-stone-200 flex-shrink-0">
+                  <Link to={productHref(item)} className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl overflow-hidden bg-stone-200 flex-shrink-0">
                     <img
                       src={item.image}
                       alt={item.name}
                       className="w-full h-full object-cover object-center transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
                     />
-                  </div>
+                  </Link>
 
                   <div className="space-y-1 font-sans text-xs">
                     <h3 className="font-serif text-base font-normal text-tertiary">
-                      {item.name}
+                      <Link to={productHref(item)} className="hover:underline underline-offset-2">{item.name}</Link>
                     </h3>
                     <p className="text-stone-500 font-light text-[11px]">
                       Size: <span className="text-stone-800 font-medium">{item.size}</span> &nbsp;|&nbsp; Color: <span className="text-stone-800 font-medium">{item.color}</span>
@@ -110,7 +111,9 @@ const CartItemsList = () => {
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                      className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:text-paper hover:bg-ink transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-stone-600 hover:text-paper hover:bg-ink transition-colors cursor-pointer disabled:opacity-30 disabled:pointer-events-none"
+                      disabled={item.quantity >= item.maxQuantity}
+                      title={item.quantity >= item.maxQuantity ? `You can order up to ${item.maxQuantity} of this` : undefined}
                       aria-label="Increase quantity"
                     >
                       <Plus size={13} />

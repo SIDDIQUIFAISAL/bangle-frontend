@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { contactTopics } from '../../data/contactData'
 import { submitContactMessage } from '../../services/forms'
 import OriginButton from '../common/OriginButton'
+import HoneypotField from '../common/HoneypotField'
 import { smoothScrollTo } from '../motion/smoothScroll'
 
 const EMPTY = { fullName: '', email: '', phone: '', subject: '', message: '' }
@@ -22,6 +23,7 @@ const ContactFormSection = () => {
     subject: topicLabel(topic),
     message: '',
   })
+  const [website, setWebsite] = useState('') // hidden bot trap
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
   const [error, setError] = useState('')
   const update = (field) => (e) => setFormData((f) => ({ ...f, [field]: e.target.value }))
@@ -45,7 +47,7 @@ const ContactFormSection = () => {
     setStatus('sending')
     setError('')
     try {
-      await submitContactMessage(formData)
+      await submitContactMessage({ ...formData, website })
       setStatus('sent')
       setFormData(EMPTY)
     } catch (err) {
@@ -85,7 +87,8 @@ const ContactFormSection = () => {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 font-sans text-xs">
+                <form onSubmit={handleSubmit} className="relative space-y-4 font-sans text-xs">
+                  <HoneypotField value={website} onChange={setWebsite} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Full Name */}
                     <div>
@@ -153,6 +156,8 @@ const ContactFormSection = () => {
                     <label htmlFor="contact-message" className="block text-stone-700 font-medium mb-1.5">Your Message *</label>
                     <textarea
                       required
+                      minLength={10}
+                      maxLength={3000}
                       rows={4}
                       placeholder="How can we help you?"
                       id="contact-message"

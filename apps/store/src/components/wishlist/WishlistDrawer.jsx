@@ -4,6 +4,14 @@ import { Heart, X, Trash2, ShoppingBag, ArrowRight, Check } from 'lucide-react';
 import { useWishlist } from '../../context/wishlist';
 import { formatPrice } from '../../utils/format';
 import OriginButton from '../common/OriginButton';
+import { inStockVariants, productHref } from '../../services/catalog';
+
+/** Button text for an item: straight into the bag, pick an option first, or nothing left. */
+const actionLabel = (item) => {
+  const options = inStockVariants(item).length;
+  if (options === 0) return 'Sold out';
+  return options === 1 ? 'Add to cart' : 'Choose options';
+};
 
 const WishlistDrawer = () => {
   const {
@@ -107,17 +115,21 @@ const WishlistDrawer = () => {
                 >
                   <div className="flex gap-3.5 items-start">
                     {/* Item Image */}
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-20 h-24 object-cover rounded-xl bg-stone-100 flex-shrink-0 border border-stone-200/50"
-                    />
+                    <Link to={productHref(item)} onClick={closeWishlist} className="flex-shrink-0">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-20 h-24 object-cover rounded-xl bg-stone-100 border border-stone-200/50"
+                      />
+                    </Link>
 
                     {/* Item Details */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="font-serif text-sm font-medium text-tertiary leading-snug truncate">
-                          {item.name}
+                          <Link to={productHref(item)} onClick={closeWishlist} className="hover:underline underline-offset-2">
+                            {item.name}
+                          </Link>
                         </h3>
                         {/* Actions: Heart + Remove */}
                         <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -137,7 +149,7 @@ const WishlistDrawer = () => {
                       </div>
 
                       <p className="text-[11px] font-sans text-stone-500 font-light mt-0.5">
-                        {item.color} · {item.size}
+                        {item.category}
                       </p>
 
                       {/* Price Section */}
@@ -159,10 +171,11 @@ const WishlistDrawer = () => {
                             variant="outline"
                             size="sm"
                             onClick={() => addToCartFromWishlist(item)}
+                            disabled={actionLabel(item) === 'Sold out'}
                             className="h-9 px-4 text-xs"
                           >
                             <ShoppingBag size={14} strokeWidth={1.75} />
-                            Add to cart
+                            {actionLabel(item)}
                           </OriginButton>
                         </div>
                       </div>
@@ -175,10 +188,11 @@ const WishlistDrawer = () => {
                       variant="outline"
                       size="sm"
                       onClick={() => addToCartFromWishlist(item)}
+                      disabled={actionLabel(item) === 'Sold out'}
                       className="w-full"
                     >
                       <ShoppingBag size={15} strokeWidth={1.75} />
-                      Add to cart
+                      {actionLabel(item)}
                     </OriginButton>
                   </div>
                 </div>

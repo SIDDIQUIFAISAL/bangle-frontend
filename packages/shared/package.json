@@ -5,7 +5,8 @@
   "description": "Rules shared by the store, admin panel and API: validation schemas, roles, order statuses, money helpers",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./pricing": "./src/pricing.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

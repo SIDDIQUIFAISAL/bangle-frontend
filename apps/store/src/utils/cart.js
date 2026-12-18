@@ -1,27 +1,37 @@
-// Pure cart helpers, kept apart from React so they are easy to test and to
-// swap for server-calculated values once a checkout API exists.
+// Pure cart helpers, kept apart from React so they are easy to test.
+import { calculateTotals, GIFT_WRAP_FEE as GIFT_WRAP_FEE_PAISE } from '@maison-ora/shared/pricing'
 
-export const GIFT_WRAP_FEE = 99
-export const GST_RATE = 0.05
+/** Most of one item a single order may contain (the API enforces the same limit). */
+export const MAX_PER_LINE = 10
 
-/** One cart line per product + size + colour combination. */
-export const cartLineId = (productId, size, color) => `${productId}|${size}|${color}`
+export const GIFT_WRAP_FEE = GIFT_WRAP_FEE_PAISE / 100
 
+/** How many of a variant can be in the bag: what is in stock, up to the per-order limit. */
+export const maxQuantityFor = (stock) => Math.max(0, Math.min(MAX_PER_LINE, stock))
+
+const toPaise = (rupees) => Math.round(rupees * 100)
+const toRupees = (paise) => paise / 100
+
+/**
+ * The same calculation the API uses to charge the order, so the bag, the
+ * checkout and the receipt always agree. Prices include GST; `tax` is the
+ * share of the total that is GST, shown for information.
+ */
 export const getCartTotals = (items, giftWrap = false) => {
-  const subtotal = items.reduce((sum, item) => sum + (item.originalPrice || item.price) * item.quantity, 0)
-  const discount = items.reduce(
-    (sum, item) => sum + (item.originalPrice ? (item.originalPrice - item.price) * item.quantity : 0),
-    0
+  const totals = calculateTotals(
+    items.map((item) => ({
+      unitPrice: toPaise(item.price),
+      compareAtPrice: item.originalPrice ? toPaise(item.originalPrice) : null,
+      quantity: item.quantity,
+    })),
+    giftWrap
   )
-  const itemsTotal = subtotal - discount
-  const giftWrapFee = giftWrap && items.length > 0 ? GIFT_WRAP_FEE : 0
   return {
-    itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
-    subtotal,
-    discount,
-    giftWrapFee,
-    // Prices already include GST; this is the share shown for information.
-    tax: Math.round(itemsTotal * GST_RATE),
-    total: itemsTotal + giftWrapFee,
+    itemCount: totals.itemCount,
+    subtotal: toRupees(totals.subtotal),
+    discount: toRupees(totals.discount),
+    giftWrapFee: toRupees(totals.giftWrapFee),
+    tax: toRupees(totals.taxIncluded),
+    total: toRupees(totals.total),
   }
 }

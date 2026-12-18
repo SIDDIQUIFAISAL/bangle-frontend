@@ -1,43 +1,36 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { useWishlist } from '../../context/wishlist'
+import { toWishlistItem, useWishlist } from '../../context/wishlist'
 import { discountPercent, formatPrice as price } from '../../utils/format'
+import { productHref } from '../../services/catalog'
 
-/**
- * Product tile on department pages. `idPrefix` keeps wishlist ids unique, because
- * product ids only need to be unique within one department's data.
- */
-const CatalogProductCard = ({ product, colorNames = {}, idPrefix = 'product' }) => {
+/** Product tile on department pages. The photo and name open the product page. */
+const CatalogProductCard = ({ product, colorNames = {} }) => {
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0])
   const { isSaved, toggleWishlistItem, openWishlist } = useWishlist()
-  const wishlistId = `${idPrefix}-${product.id}`
-  const isWishlisted = isSaved(wishlistId)
+  const isWishlisted = isSaved(product.slug)
   const discount = discountPercent(product.price, product.originalPrice)
+  const href = productHref(product)
 
   const handleWishlistClick = () => {
-    const saved = toggleWishlistItem({
-      id: wishlistId,
-      productId: wishlistId,
-      name: product.name,
-      category: product.category,
-      price: product.price,
-      originalPrice: product.originalPrice ?? null,
-      image: product.image,
-      color: colorNames[selectedColor] || 'Standard',
-      size: product.size || 'One Size',
-    })
-    if (saved) openWishlist()
+    if (toggleWishlistItem(toWishlistItem(product))) openWishlist()
   }
 
   return (
     <article className="group relative flex flex-col h-full font-sans">
       <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-secondary">
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          className="w-full h-full object-cover object-center transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
-        />
+        <Link to={href} tabIndex={-1} aria-hidden="true">
+          <img
+            src={product.image}
+            alt=""
+            loading="lazy"
+            className="w-full h-full object-cover object-center transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
+          />
+        </Link>
+        {!product.inStock && (
+          <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink/80 text-paper text-xs px-2.5 py-1">Sold out</span>
+        )}
         {product.badge && (
           <span className="absolute top-2.5 left-2.5 rounded-full bg-paper text-ink text-xs px-2.5 py-1">{product.badge}</span>
         )}
@@ -55,7 +48,9 @@ const CatalogProductCard = ({ product, colorNames = {}, idPrefix = 'product' }) 
       <div className="pt-2.5 flex flex-col flex-grow gap-1.5 text-sm">
         <div className="min-w-0">
           <p className="text-xs text-muted">{product.category}</p>
-          <h3 className="mt-0.5 leading-snug text-ink line-clamp-2">{product.name}</h3>
+          <h3 className="mt-0.5 leading-snug text-ink line-clamp-2">
+            <Link to={href} className="hover:underline underline-offset-2">{product.name}</Link>
+          </h3>
           <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 tabular-nums">
             <span className="font-semibold">{price(product.price)}</span>
             {discount && (

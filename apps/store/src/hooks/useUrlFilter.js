@@ -15,6 +15,7 @@ const normalize = (value) =>
 export const useUrlFilter = (param, options, setSelected) => {
   const [searchParams] = useSearchParams()
   const value = searchParams.get(param)
+  const optionsKey = options.join('|') // options can arrive from the API after the page opens
 
   useEffect(() => {
     if (!value) return
@@ -24,9 +25,9 @@ export const useUrlFilter = (param, options, setSelected) => {
       return n === wanted || n.startsWith(wanted)
     })
     if (match) setSelected([match])
-    // options are static per page; only react to the URL value
+    // `optionsKey` stands in for `options`, which is a new array on each render
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }, [value, optionsKey])
 }
 
 /** Builds a department link with a pre-selected filter. */

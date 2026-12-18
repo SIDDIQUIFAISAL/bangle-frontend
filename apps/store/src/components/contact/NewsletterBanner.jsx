@@ -1,9 +1,10 @@
 import { ArrowRight, Check } from 'lucide-react'
 import OriginButton from '../common/OriginButton'
 import { useNewsletterSignup } from '../../hooks/useNewsletterSignup'
+import HoneypotField from '../common/HoneypotField'
 
 const NewsletterBanner = () => {
-  const { email, setEmail, status, error, submit } = useNewsletterSignup()
+  const { email, setEmail, status, error, submit, honeypot } = useNewsletterSignup()
 
   return (
     <section className="relative bg-[#F5F2ED] py-12 sm:py-16 overflow-hidden border-b border-stone-200">
@@ -27,10 +28,11 @@ const NewsletterBanner = () => {
               {status === 'sent' ? (
                 <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-3 rounded-2xl flex items-center gap-2 text-xs font-sans">
                   <Check size={16} className="text-emerald-600" />
-                  <span>You're subscribed! Check your inbox for exclusive updates.</span>
+                  <span>You're subscribed! Look out for our next letter in your inbox.</span>
                 </div>
               ) : (
-                <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2">
+                <form onSubmit={submit} className="relative flex flex-col sm:flex-row gap-2">
+                  <HoneypotField {...honeypot} />
                   <input
                     type="email"
                     aria-label="Email address"

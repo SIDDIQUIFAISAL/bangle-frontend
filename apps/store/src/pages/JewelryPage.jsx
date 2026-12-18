@@ -1,14 +1,14 @@
 import CatalogPage from './CatalogPage'
-import { jewelryCategories, filterOptions, jewelryProducts } from '../data/jewelryData'
+import { filterOptions } from '../data/jewelryData'
 import { jewelryPage } from '../data/departmentPages'
+import { DEPARTMENT } from '../services/catalog'
 
 const jewelryConfig = {
+  department: DEPARTMENT.jewelry,
   breadcrumb: 'Jewelry',
   collectionTitle: 'All jewelry',
   ...jewelryPage,
-  categories: jewelryCategories,
   filterOptions,
-  products: jewelryProducts,
 }
 
 const JewelryPage = () => <CatalogPage config={jewelryConfig} />

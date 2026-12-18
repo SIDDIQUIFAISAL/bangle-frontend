@@ -1,21 +1,24 @@
+import { apiFetch, ApiError } from './api'
+
 /**
- * Form submissions in one place, so wiring up a backend means changing only this file.
+ * Contact and newsletter forms, sent to the API. On failure these throw an
+ * ApiError with a message ready to show under the form.
  *
- * There is no API yet: each function checks its input and resolves after a short
- * delay, so the forms can show their sending and success states. Replace the body
- * with a real request (e.g. `fetch('/api/contact', { method: 'POST', ... })`) and
- * throw on failure; the forms already show an error message when a call rejects.
+ * `website` is the hidden HoneypotField; bots tend to fill it in, and the API
+ * quietly ignores anything that arrives with it set.
  */
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-export async function submitContactMessage({ fullName, email, subject, message }) {
-  if (!fullName || !email || !subject || !message) throw new Error('Please fill in all required fields.')
-  await wait(500)
-  return { ok: true }
+const send = async (path, body) => {
+  try {
+    await apiFetch(path, { method: 'POST', body })
+  } catch (err) {
+    // A validation refusal names each wrong field; show those messages rather than a general one
+    const details = err instanceof ApiError ? Object.values(err.fields) : []
+    if (details.length) throw new ApiError(err.status, err.code, details.join(' '), err.fields)
+    throw err
+  }
 }
 
-export async function subscribeToNewsletter(email) {
-  if (!email) throw new Error('Please enter your email address.')
-  await wait(400)
-  return { ok: true }
-}
+export const submitContactMessage = ({ fullName, email, phone = '', subject, message, website = '' }) =>
+  send('/forms/contact', { fullName, email, phone, subject, message, website })
+
+export const subscribeToNewsletter = (email, website = '') => send('/forms/newsletter', { email, website })

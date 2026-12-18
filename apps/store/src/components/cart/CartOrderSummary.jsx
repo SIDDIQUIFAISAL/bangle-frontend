@@ -51,7 +51,7 @@ const CartOrderSummary = () => {
         </div>
 
         <div className="flex items-center justify-between text-stone-500 font-light text-[11px]">
-          <span>Tax (incl. of all taxes)</span>
+          <span>Includes GST of</span>
           <span>{formatPrice(tax)}</span>
         </div>
       </div>
@@ -105,8 +105,8 @@ const CartOrderSummary = () => {
             <ShieldCheck size={16} />
           </div>
           <div>
-            <h4 className="font-medium text-stone-800 text-[11px]">Secure Payments</h4>
-            <p className="text-[11px] text-stone-500">100% secure & safe</p>
+            <h4 className="font-medium text-stone-800 text-[11px]">Pay on Delivery</h4>
+            <p className="text-[11px] text-stone-500">Cash or UPI at your door</p>
           </div>
         </div>
 

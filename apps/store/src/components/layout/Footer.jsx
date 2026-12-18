@@ -49,7 +49,7 @@ const Footer = () => {
 
         <div className="mt-16 pt-6 border-t border-paper/15 flex flex-col md:flex-row gap-4 md:items-center justify-between text-xs text-paper/50">
           <p>© 2026 Maison Ora</p>
-          <p>We accept UPI, cards, net banking and cash on delivery</p>
+          <p>Pay by cash or UPI on delivery. Online payment is coming soon.</p>
           {legalLinks.length > 0 && (
             <div className="flex gap-6">
               {legalLinks.map((link) => (

@@ -142,7 +142,7 @@ const CheckoutForm = ({ id, values, errors, onChange, onSubmit }) => {
           )}
         </fieldset>
         <p className="mt-4 text-xs text-stone-500">
-          Online payments are handled by our payment partner. We never see or store your card details.
+          Online payment by UPI and card is coming soon. For now, every order is paid on delivery.
         </p>
       </Section>
     </form>

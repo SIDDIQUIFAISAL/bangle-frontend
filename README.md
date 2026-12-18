@@ -87,17 +87,26 @@ Change `provider = "sqlite"` to `"postgresql"` in `apps/api/prisma/schema.prisma
 
 ## Store
 
-The store still runs on sample data in `apps/store/src/data`; it will switch to the API section by section.
+Products, categories, orders and the contact and newsletter forms all go through the API:
+
+- **Catalogue:** department pages, product pages (`/product/:slug`), search and the bag page's suggestions read live products. Shoppers only ever see products marked live, with stock shown as "only N left" up to 10.
+- **Bag and wishlist:** kept in the browser (`localStorage`). Each bag line is one product option (colour and size). When the bag or checkout opens, prices and stock are checked against the API, and the shopper is told what changed.
+- **Checkout:** places a cash-on-delivery order with `POST /api/orders`. The API reads prices itself and reserves the stock; totals use the same `calculateTotals` from `packages/shared` as the store, so they always agree. Online payment is added in `services/orders.js` once a payment gateway is chosen.
+- **Forms:** `POST /api/forms/contact` and `/api/forms/newsletter`, with a hidden bot trap.
+
+`apps/store/src/data` still holds page content (hero slides, guides, filter options, promos) and the sample catalogue that `npm run db:seed` loads into the database.
+
+In development Vite forwards `/api` to the API on port 4000. For production, set `VITE_API_URL` to the API's address when building the store.
 
 ```
 apps/store/src/
-  pages/          One component per route (Home, Women, Men, Toys, Jewelry, Collections, About, Contact, Cart, Checkout, 404)
+  pages/          One component per route (Home, Women, Men, Toys, Jewelry, Collections, Product, About, Contact, Cart, Checkout, 404)
   routes/         AppRoutes: the route table and scroll reset
   components/     common, layout, home, catalog, cart, checkout, contact, wishlist, motion
   context/        Cart and wishlist state (Provider components + useCart / useWishlist hooks)
-  hooks/          useUrlFilter (filters from the URL), useNewsletterSignup
-  services/       API boundary: form submissions and order placement
-  utils/          Price formatting, cart totals, checkout validation
+  hooks/          useApiData (loading from the API), useBagRefresh, useUrlFilter, useNewsletterSignup
+  services/       The only code that calls the API: api.js (requests and errors), catalog, orders, forms
+  utils/          Price formatting, cart totals, checkout validation, saved-in-browser storage
   data/           Sample catalogue and page content
 ```
 

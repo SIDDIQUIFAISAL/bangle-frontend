@@ -1,14 +1,14 @@
 import CatalogPage from './CatalogPage'
-import { collectionsCategories, collectionsFilterOptions, collectionsProducts } from '../data/collectionsData'
+import { collectionsFilterOptions } from '../data/collectionsData'
 import { collectionsPage } from '../data/departmentPages'
+import { DEPARTMENT } from '../services/catalog'
 
 const collectionsConfig = {
+  department: DEPARTMENT.collections,
   breadcrumb: 'Collections',
   collectionTitle: 'All collections',
   ...collectionsPage,
-  categories: collectionsCategories.filter((c) => !c.isGridIcon),
   filterOptions: collectionsFilterOptions,
-  products: collectionsProducts,
 }
 
 const CollectionsPage = () => <CatalogPage config={collectionsConfig} />

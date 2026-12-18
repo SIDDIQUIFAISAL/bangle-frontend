@@ -12,6 +12,7 @@ import MenPage from '../pages/MenPage'
 import ToysPage from '../pages/ToysPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import CheckoutPage from '../pages/CheckoutPage'
+import ProductPage from '../pages/ProductPage'
 
 // Start each new page at the top instead of keeping the previous page's scroll position.
 const ScrollToTop = () => {
@@ -38,6 +39,7 @@ const AppRoutes = () => {
       <Route path="/collections" element={<CollectionsPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/contact" element={<ContactPage />} />
+      <Route path="/product/:slug" element={<ProductPage />} />
       <Route path="/cart" element={<CartPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="*" element={<NotFoundPage />} />

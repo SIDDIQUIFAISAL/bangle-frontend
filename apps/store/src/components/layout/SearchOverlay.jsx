@@ -2,19 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Search, X } from 'lucide-react'
-import { womenProducts } from '../../data/womenData'
-import { menProducts } from '../../data/menData'
-import { toyProducts } from '../../data/toysData'
-import { jewelryProducts } from '../../data/jewelryData'
-import { filterHref } from '../../hooks/useUrlFilter'
 import { formatPrice as price } from '../../utils/format'
-const tag = (list, dept, base) => list.map((p) => ({ ...p, dept, href: filterHref(base, 'category', p.category) }))
-const ALL = [
-  ...tag(womenProducts, 'Women', '/women'),
-  ...tag(menProducts, 'Men', '/men'),
-  ...tag(toyProducts, 'Toys', '/toys'),
-  ...tag(jewelryProducts, 'Jewelry', '/jewelry'),
-]
+import { useApiData } from '../../hooks/useApiData'
+import { fetchProducts, productHref } from '../../services/catalog'
+
+const DEPARTMENT_LABELS = { WOMEN: 'Women', MEN: 'Men', TOYS: 'Toys', JEWELRY: 'Jewelry', COLLECTIONS: 'Collections' }
 
 const POPULAR = [
   { label: 'Silk sarees', q: 'saree' },
@@ -77,11 +69,16 @@ const SearchOverlay = ({ open, onClose }) => {
     }
   }, [open, onClose])
 
+  // The catalogue is fetched the first time search is opened, then kept for this visit
+  const catalogue = useApiData((signal) => fetchProducts(undefined, { signal }), mounted ? 'all' : null)
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (q.length < 2) return []
-    return ALL.filter((p) => `${p.name} ${p.category} ${p.dept}`.toLowerCase().includes(q)).slice(0, 6)
-  }, [query])
+    if (q.length < 2 || !catalogue.data) return []
+    return catalogue.data
+      .map((p) => ({ ...p, dept: DEPARTMENT_LABELS[p.department] ?? '' }))
+      .filter((p) => `${p.name} ${p.category} ${p.dept}`.toLowerCase().includes(q))
+      .slice(0, 6)
+  }, [query, catalogue.data])
 
   if (!mounted) return null
   const dur = shown ? ENTER_MS : EXIT_MS
@@ -137,14 +134,18 @@ const SearchOverlay = ({ open, onClose }) => {
 
           <div className="mt-6 sm:mt-8" aria-live="polite">
             {q.length >= 2 ? (
-              results.length > 0 ? (
+              catalogue.error ? (
+                <p className="text-base text-ink/70" role="alert">{catalogue.error.message}</p>
+              ) : catalogue.loading ? (
+                <p className="text-base text-ink/70">Searching…</p>
+              ) : results.length > 0 ? (
                 <>
                   <p className="text-xs uppercase tracking-[0.16em] text-muted">Products</p>
                   <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {results.map((p, i) => (
-                      <li key={`${p.dept}-${p.id}`} className="animate-in fade-in slide-in-from-top" style={{ animationDelay: `${i * 35}ms` }}>
+                      <li key={p.id} className="animate-in fade-in slide-in-from-top" style={{ animationDelay: `${i * 35}ms` }}>
                         <Link
-                          to={p.href}
+                          to={productHref(p)}
                           onClick={onClose}
                           className="group flex items-center gap-4 p-2 pr-4 rounded-2xl hover:bg-secondary transition-colors"
                         >

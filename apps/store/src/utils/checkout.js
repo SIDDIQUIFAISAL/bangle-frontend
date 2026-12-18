@@ -9,7 +9,7 @@ export const emptyCheckout = {
   city: '',
   state: '',
   pin: '',
-  paymentMethod: 'upi',
+  paymentMethod: 'COD',
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/

@@ -1,20 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { WishlistContext } from './wishlist'
 import { useCart } from './cart'
-import { initialWishlistItems } from '../data/wishlistData'
+import { readStored, writeStored } from '../utils/storage'
+import { inStockVariants, productHref } from '../services/catalog'
+
+const STORAGE_KEY = 'maison-ora.wishlist'
+
+/** Items saved by an older version of the store have no slug and can't be opened. */
+const loadWishlist = () => {
+  const saved = readStored(STORAGE_KEY, [])
+  return Array.isArray(saved) ? saved.filter((i) => i?.slug && Array.isArray(i.variants)) : []
+}
 
 /**
- * Saved items plus the open/closed state of the wishlist drawer.
- * Item shape: { id, name, category, price, originalPrice, image, color, size }.
- * Must sit inside CartProvider, because "Add to cart" moves items into the bag.
+ * Saved items plus the open/closed state of the wishlist drawer, kept in this
+ * browser between visits. Must sit inside CartProvider, because "Add to cart"
+ * moves items into the bag.
  */
 const WishlistProvider = ({ children }) => {
   const { addItem } = useCart()
+  const navigate = useNavigate()
   const [isWishlistOpen, setIsWishlistOpen] = useState(false)
-  const [wishlistItems, setWishlistItems] = useState(initialWishlistItems)
+  const [wishlistItems, setWishlistItems] = useState(loadWishlist)
   const [toastMessage, setToastMessage] = useState(null)
   const toastTimer = useRef(null)
 
+  useEffect(() => writeStored(STORAGE_KEY, wishlistItems), [wishlistItems])
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
   const showToast = useCallback((msg) => {
@@ -51,12 +63,22 @@ const WishlistProvider = ({ children }) => {
     [wishlistItems, addToWishlist, removeFromWishlist]
   )
 
+  /**
+   * A product with a single option goes straight into the bag. One with a
+   * choice of colour or size opens its page, so the shopper picks one.
+   */
   const addToCartFromWishlist = useCallback(
     (item) => {
-      addItem(item, { size: item.size, color: item.color })
-      showToast(`Added ${item.name} to your bag`)
+      const options = inStockVariants(item)
+      if (options.length === 1) {
+        const added = addItem({ ...item, id: item.productId }, options[0])
+        showToast(added ? `Added ${item.name} to your bag` : 'You already have all we can sell of this in your bag')
+        return
+      }
+      setIsWishlistOpen(false)
+      navigate(productHref(item))
     },
-    [addItem, showToast]
+    [addItem, navigate, showToast]
   )
 
   const value = useMemo(

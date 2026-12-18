@@ -1,10 +1,12 @@
 // Options for the checkout form.
 
+/**
+ * Ways to pay that the store accepts today. Online methods (UPI, cards, net
+ * banking) are added once a payment gateway is connected; the API only
+ * accepts what is listed here.
+ */
 export const paymentMethods = [
-  { id: 'upi', label: 'UPI', description: 'Google Pay, PhonePe, Paytm or any UPI app' },
-  { id: 'card', label: 'Credit or debit card', description: 'Visa, Mastercard and RuPay' },
-  { id: 'netbanking', label: 'Net banking', description: 'All major Indian banks' },
-  { id: 'cod', label: 'Cash on delivery', description: 'Pay in cash or UPI when your order arrives' },
+  { id: 'COD', label: 'Cash on delivery', description: 'Pay in cash or by UPI when your order arrives' },
 ]
 
 export const deliveryOption = {
