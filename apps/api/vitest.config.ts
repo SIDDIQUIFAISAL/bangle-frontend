@@ -10,6 +10,7 @@ export default defineConfig({
       DATABASE_URL: 'file:./test.db',
       JWT_SECRET: 'test-secret-that-is-long-enough-for-hs256-signing',
       CORS_ORIGINS: 'http://localhost:5174',
+      UPLOADS_DIR: 'test-uploads',
     },
   },
 })

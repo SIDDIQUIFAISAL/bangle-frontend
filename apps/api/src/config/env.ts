@@ -9,6 +9,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  /** Public address of this API, used to build links to uploaded photos. */
+  PUBLIC_URL: z.url().default('http://localhost:4000').transform((url) => url.replace(/\/+$/, '')),
+  UPLOADS_DIR: z.string().default('uploads'),
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:5173,http://localhost:5174')

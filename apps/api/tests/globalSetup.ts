@@ -8,5 +8,8 @@ export default function setup() {
     stdio: 'ignore',
     env: { ...process.env, DATABASE_URL: 'file:./test.db' },
   })
-  return () => rmSync('test.db', { force: true })
+  return () => {
+    rmSync('test.db', { force: true })
+    rmSync('test-uploads', { recursive: true, force: true })
+  }
 }

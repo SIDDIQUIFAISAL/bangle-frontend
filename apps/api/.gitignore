@@ -4,3 +4,4 @@ node_modules
 *.db-journal
 /src/generated/prisma
 /uploads
+/test-uploads

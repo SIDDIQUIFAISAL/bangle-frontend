@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express'
 import { ZodError } from 'zod'
 import { logger } from './logger.ts'
+import { Prisma } from '../generated/prisma/client.ts'
 
 /** Every API error is answered as { error: { code, message, fields? } }. */
 export class AppError extends Error {
@@ -42,6 +43,22 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   }
   if (err instanceof ZodError) {
     res.status(400).json({ error: { code: 'VALIDATION', message: 'Please check the highlighted fields.', fields: zodFields(err) } })
+    return
+  }
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    // Safety nets; services check these cases first with friendlier messages.
+    if (err.code === 'P2002') {
+      res.status(409).json({ error: { code: 'CONFLICT', message: 'Something with these details already exists.' } })
+      return
+    }
+    if (err.code === 'P2025') {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found.' } })
+      return
+    }
+  }
+  // Upload size limit from multer
+  if (err?.code === 'LIMIT_FILE_SIZE') {
+    res.status(413).json({ error: { code: 'TOO_LARGE', message: 'Photos must be 8 MB or smaller.' } })
     return
   }
   // Malformed JSON body

@@ -10,6 +10,11 @@ import { originCheck } from './middleware/originCheck.ts'
 import { healthRouter } from './modules/health/health.routes.ts'
 import { adminAuthRouter } from './modules/auth/auth.routes.ts'
 import { adminStatsRouter } from './modules/stats/stats.routes.ts'
+import { adminProductsRouter } from './modules/catalog/products.routes.ts'
+import { adminCategoriesRouter } from './modules/catalog/categories.routes.ts'
+import { catalogRouter } from './modules/catalog/catalog.routes.ts'
+import { adminUploadsRouter } from './modules/uploads/uploads.routes.ts'
+import { uploadsDir } from './lib/media.ts'
 
 export const createApp = () => {
   const app = express()
@@ -30,9 +35,23 @@ export const createApp = () => {
   app.use(cookieParser())
   app.use(originCheck(env.CORS_ORIGINS))
 
+  // Uploaded product photos, readable by the store and admin on other origins
+  app.use(
+    '/uploads',
+    (_req, res, next) => {
+      res.set('Cross-Origin-Resource-Policy', 'cross-origin')
+      next()
+    },
+    express.static(uploadsDir, { immutable: true, maxAge: '365d', index: false, dotfiles: 'deny' }),
+  )
+
   app.use('/api/health', healthRouter)
+  app.use('/api/catalog', catalogRouter)
   app.use('/api/admin/auth', adminAuthRouter)
   app.use('/api/admin/stats', adminStatsRouter)
+  app.use('/api/admin/products', adminProductsRouter)
+  app.use('/api/admin/categories', adminCategoriesRouter)
+  app.use('/api/admin/uploads', adminUploadsRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

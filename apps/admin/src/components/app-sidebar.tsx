@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router'
-import { ExternalLinkIcon, LayoutDashboardIcon } from 'lucide-react'
+import { ExternalLinkIcon, FolderTreeIcon, LayoutDashboardIcon, ShirtIcon } from 'lucide-react'
 import { BrandMark } from '@/components/brand-mark'
 import { NavUser } from '@/components/nav-user'
 import {
@@ -20,7 +20,11 @@ import {
 const STORE_URL = import.meta.env.VITE_STORE_URL ?? 'http://localhost:5173'
 
 // Each section is added here as it is built (products, orders, customers, messages).
-const NAV_ITEMS = [{ to: '/', label: 'Dashboard', icon: LayoutDashboardIcon, end: true }]
+const NAV_ITEMS = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboardIcon, end: true },
+  { to: '/products', label: 'Products', icon: ShirtIcon, end: false },
+  { to: '/categories', label: 'Categories', icon: FolderTreeIcon, end: false },
+]
 
 export function AppSidebar() {
   const { setOpenMobile } = useSidebar()
