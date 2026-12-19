@@ -1,13 +1,16 @@
 import { useRef, useState } from 'react'
 import SectionHead from './SectionHead'
-import HomeProductCard from './HomeProductCard'
-import { trendingTabs } from '../../data/departmentsData'
+import HomeProductCard, { HomeProductCardSkeleton } from './HomeProductCard'
 
 // One product grid with department tabs, instead of four rows that look the same.
-const TrendingSection = () => {
+const TrendingSection = ({ tabs, loading }) => {
   const [activeId, setActiveId] = useState('all')
   const tabRefs = useRef([])
-  const active = trendingTabs.find((t) => t.id === activeId)
+  const trendingTabs = tabs ?? []
+  const active = trendingTabs.find((t) => t.id === activeId) ?? trendingTabs[0]
+
+  // Nothing to show (no products in stock, or they couldn't load): leave the section out
+  if (!loading && !active) return null
 
   // Arrow keys move between tabs (standard tab-list behaviour)
   const onKeyDown = (e, index) => {
@@ -30,8 +33,8 @@ const TrendingSection = () => {
           index="02"
           id="trending-heading"
           title="Just arrived"
-          description="Fresh pieces added this week. Pick a department to see only what you need."
-          link={active.href ? { href: active.href, label: `All ${active.label.toLowerCase()}` } : null}
+          description="Our newest pieces. Pick a department to see only what you need."
+          link={active?.href ? { href: active.href, label: `All ${active.label.toLowerCase()}` } : null}
         >
           <div
             role="tablist"
@@ -39,7 +42,7 @@ const TrendingSection = () => {
             className="min-w-0 flex-1 md:flex-none flex items-center gap-6 overflow-x-auto no-scrollbar font-sans text-sm"
           >
             {trendingTabs.map((tab, index) => {
-              const selected = tab.id === activeId
+              const selected = tab.id === active.id
               return (
                 <button
                   key={tab.id}
@@ -66,13 +69,16 @@ const TrendingSection = () => {
         <div
           id="trending-panel"
           role="tabpanel"
-          aria-labelledby={`trending-tab-${active.id}`}
+          aria-labelledby={active ? `trending-tab-${active.id}` : undefined}
+          aria-busy={loading || undefined}
           data-reveal-stagger
           className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10"
         >
-          {active.products.map((product) => (
-            <HomeProductCard key={product.key} product={product} showDepartment={active.id === 'all'} />
-          ))}
+          {active
+            ? active.products.map((product) => (
+                <HomeProductCard key={product.id} product={product} showDepartment={active.id === 'all'} />
+              ))
+            : Array.from({ length: 4 }, (_, i) => <HomeProductCardSkeleton key={i} />)}
         </div>
       </div>
     </section>

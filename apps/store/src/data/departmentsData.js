@@ -1,7 +1,3 @@
-import { womenProducts } from './womenData'
-import { jewelryProducts } from './jewelryData'
-import { menProducts } from './menData'
-import { toyProducts } from './toysData'
 import { filterHref } from '../hooks/useUrlFilter'
 
 const img = (id, w = 800) =>
@@ -49,28 +45,6 @@ export const departments = [
   },
 ]
 
-// "Trending now" tabs: a few picks from each department.
-const pick = (list, ids) => ids.map((id) => list.find((p) => p.id === id)).filter(Boolean)
-const tag = (dept, href) => (p) => ({ ...p, key: `${dept}-${p.id}`, department: dept, href })
-
-const trendingWomen = pick(womenProducts, [1, 2, 3, 4]).map(tag('Women', '/women'))
-const trendingMen = pick(menProducts, [1, 11, 9, 4]).map(tag('Men', '/men'))
-const trendingToys = pick(toyProducts, [5, 1, 8, 13]).map(tag('Toys', '/toys'))
-const trendingJewelry = pick(jewelryProducts, [1, 2, 3, 4]).map(tag('Jewelry', '/jewelry'))
-
-export const trendingTabs = [
-  {
-    id: 'all',
-    label: 'All',
-    href: null,
-    products: [trendingWomen[0], trendingMen[0], trendingToys[0], trendingJewelry[0], trendingWomen[1], trendingMen[1], trendingToys[1], trendingJewelry[1]],
-  },
-  { id: 'women', label: 'Women', href: '/women', products: trendingWomen },
-  { id: 'men', label: 'Men', href: '/men', products: trendingMen },
-  { id: 'toys', label: 'Toys', href: '/toys', products: trendingToys },
-  { id: 'jewelry', label: 'Jewelry', href: '/jewelry', products: trendingJewelry },
-]
-
 // Women: editorial split
 export const womenFeature = {
   title: 'For her',
@@ -81,7 +55,6 @@ export const womenFeature = {
   alt: 'Woman wearing an embroidered saree',
   cta: { label: 'Shop Women', href: '/women' },
   links: [sub('/women', 'Sarees'), sub('/women', 'Kurtis'), sub('/women', 'Co-ord Sets')],
-  products: pick(womenProducts, [3, 4]).map(tag('Women', '/women')),
 }
 
 // Men: dark spotlight band with a scrolling strip
@@ -91,7 +64,6 @@ export const menSpotlight = {
   description: 'Three-piece suits for the big days, oxford shirts for the rest of the week, and jackets that last more than one winter.',
   cta: { label: 'Shop Men', href: '/men' },
   links: [sub('/men', 'Suits & Blazers'), sub('/men', 'Shirts'), sub('/men', 'Jeans & Trousers'), sub('/men', 'Jackets')],
-  products: pick(menProducts, [1, 2, 6, 11, 12, 9, 14]).map(tag('Men', '/men')),
 }
 
 // Toys: shop by age

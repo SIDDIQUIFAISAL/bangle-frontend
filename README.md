@@ -104,7 +104,7 @@ Products, categories, orders and the contact and newsletter forms all go through
 - **Checkout:** places a cash-on-delivery order with `POST /api/orders`. The API reads prices itself and reserves the stock; totals use the same `calculateTotals` from `packages/shared` as the store, so they always agree. Online payment is added in `services/orders.js` once a payment gateway is chosen.
 - **Forms:** `POST /api/forms/contact` and `/api/forms/newsletter`, with a hidden bot trap.
 
-`apps/store/src/data` still holds page content (hero slides, guides, filter options, promos) and the sample catalogue that `npm run db:seed` loads into the database.
+`apps/store/src/data` still holds page content (hero slides, guides, filter options, promos) and the sample catalogue that `npm run db:seed` loads into the database. The home page's product sections are live too (newest in-stock pieces per department, picked in `utils/homeProducts.js`).
 
 In development Vite forwards `/api` to the API on port 4000. For production, set `VITE_API_URL` to the API's address when building the store.
 

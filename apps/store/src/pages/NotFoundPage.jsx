@@ -3,9 +3,12 @@ import TopBar from '../components/layout/TopBar'
 import NavBar from '../components/layout/NavBar'
 import Footer from '../components/layout/Footer'
 import OriginButton from '../components/common/OriginButton'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // Shown for any URL that does not match a route.
-const NotFoundPage = () => (
+const NotFoundPage = () => {
+  usePageTitle('Page not found')
+  return (
   <div className="min-h-screen flex flex-col bg-primary font-sans text-ink">
     <TopBar />
     <NavBar />
@@ -24,6 +27,7 @@ const NotFoundPage = () => (
     </main>
     <Footer />
   </div>
-)
+  )
+}
 
 export default NotFoundPage

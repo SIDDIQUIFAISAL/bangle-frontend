@@ -2,11 +2,11 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import SectionHead from './SectionHead'
-import HomeProductCard from './HomeProductCard'
+import HomeProductCard, { HomeProductCardSkeleton } from './HomeProductCard'
 import { menSpotlight as m } from '../../data/departmentsData'
 
 // Men: dark band, short story on the left and a sideways-scrolling row of pieces.
-const MenSpotlightSection = () => {
+const MenSpotlightSection = ({ products, loading }) => {
   const stripRef = useRef(null)
 
   const scrollStrip = (direction) => {
@@ -63,11 +63,17 @@ const MenSpotlightSection = () => {
               className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar pr-4 sm:pr-8"
               aria-label="Men's pieces"
             >
-              {m.products.map((p) => (
-                <li key={p.key} className="snap-start shrink-0 w-[62%] sm:w-[40%] lg:w-[31%]">
-                  <HomeProductCard product={p} tone="dark" />
-                </li>
-              ))}
+              {loading
+                ? [0, 1, 2].map((i) => (
+                    <li key={i} className="snap-start shrink-0 w-[62%] sm:w-[40%] lg:w-[31%]">
+                      <HomeProductCardSkeleton tone="dark" />
+                    </li>
+                  ))
+                : (products ?? []).map((p) => (
+                    <li key={p.id} className="snap-start shrink-0 w-[62%] sm:w-[40%] lg:w-[31%]">
+                      <HomeProductCard product={p} tone="dark" />
+                    </li>
+                  ))}
             </ul>
           </div>
         </div>

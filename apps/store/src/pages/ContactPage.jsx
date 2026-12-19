@@ -8,8 +8,10 @@ import ContactFormSection from '../components/contact/ContactFormSection'
 import StoreLocationSection from '../components/contact/StoreLocationSection'
 import ContactSupportCards from '../components/contact/ContactSupportCards'
 import NewsletterBanner from '../components/contact/NewsletterBanner'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const ContactPage = () => {
+  usePageTitle('Contact us')
   return (
     <div className="min-h-screen flex flex-col bg-primary font-sans antialiased text-tertiary">
       

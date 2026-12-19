@@ -1,21 +1,20 @@
 import { Link } from 'react-router-dom'
-import { filterHref } from '../../hooks/useUrlFilter'
+import { productHref } from '../../services/catalog'
+import { DEPARTMENT_LABEL } from '../../utils/homeProducts'
 import { discountPercent, formatPrice } from '../../utils/format'
 
 /**
- * Product card used across the home page. The whole card links to the product's
- * department with its category pre-selected (there are no product pages yet).
+ * Product card used across the home page; the whole card opens the product page.
  * `tone="dark"` is for dark backgrounds; `showDepartment` names the department.
  */
 const HomeProductCard = ({ product, tone = 'light', showDepartment = false, className = '' }) => {
   const dark = tone === 'dark'
   const discount = discountPercent(product.price, product.originalPrice)
-  const href = product.href ? filterHref(product.href, 'category', product.category) : '/'
   const muted = dark ? 'text-paper/55' : 'text-muted'
 
   return (
     <Link
-      to={href}
+      to={productHref(product)}
       className={`group relative block font-sans focus-visible:outline-1 focus-visible:outline-offset-4 ${
         dark ? 'focus-visible:outline-paper' : 'focus-visible:outline-ink'
       } ${className}`}
@@ -34,7 +33,7 @@ const HomeProductCard = ({ product, tone = 'light', showDepartment = false, clas
             {product.name}
           </h3>
           <p className={`mt-0.5 ${muted}`}>
-            {showDepartment && product.department ? `${product.department}, ` : ''}
+            {showDepartment && DEPARTMENT_LABEL[product.department] ? `${DEPARTMENT_LABEL[product.department]}, ` : ''}
             {product.category}
           </p>
         </div>
@@ -51,5 +50,14 @@ const HomeProductCard = ({ product, tone = 'light', showDepartment = false, clas
     </Link>
   )
 }
+
+/** Grey stand-in shown while products load. */
+export const HomeProductCardSkeleton = ({ tone = 'light', className = '' }) => (
+  <div className={`motion-safe:animate-pulse ${className}`} aria-hidden="true">
+    <div className={`aspect-[3/4] rounded-xl ${tone === 'dark' ? 'bg-paper/10' : 'bg-secondary'}`} />
+    <div className={`mt-3 h-4 w-3/4 rounded ${tone === 'dark' ? 'bg-paper/10' : 'bg-secondary'}`} />
+    <div className={`mt-2 h-3 w-1/2 rounded ${tone === 'dark' ? 'bg-paper/10' : 'bg-secondary'}`} />
+  </div>
+)
 
 export default HomeProductCard

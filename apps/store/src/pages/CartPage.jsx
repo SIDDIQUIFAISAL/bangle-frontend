@@ -9,9 +9,11 @@ import CartRecommendations from '../components/cart/CartRecommendations'
 import CartNotice from '../components/cart/CartNotice'
 import NewsletterBanner from '../components/contact/NewsletterBanner'
 import { useBagRefresh } from '../hooks/useBagRefresh'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // Cart state lives in CartProvider so the header count and wishlist stay in sync.
 const CartPage = () => {
+  usePageTitle('Your bag')
   useBagRefresh()
   return (
   <div className="min-h-screen flex flex-col bg-primary font-sans antialiased text-tertiary">

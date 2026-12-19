@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Check, Heart, Minus, Plus, RefreshCw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react'
 import TopBar from '../components/layout/TopBar'
@@ -11,6 +11,7 @@ import { useApiData } from '../hooks/useApiData'
 import { fetchProduct } from '../services/catalog'
 import { discountPercent, formatPrice } from '../utils/format'
 import { maxQuantityFor } from '../utils/cart'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const DEPARTMENT_LINKS = {
   WOMEN: { label: 'Women', href: '/women' },
@@ -30,15 +31,7 @@ const ProductPage = () => {
   const { slug } = useParams()
   const { data: product, error, loading, retry } = useApiData((signal) => fetchProduct(slug, { signal }), slug)
 
-  // Name the tab after the product, and put the site's own title back on leaving
-  useEffect(() => {
-    if (!product) return undefined
-    const siteTitle = document.title
-    document.title = `${product.name} · Maison Ora`
-    return () => {
-      document.title = siteTitle
-    }
-  }, [product])
+  usePageTitle(product?.name ?? (error ? 'Not available' : null))
 
   let content
   if (loading) content = <ProductSkeleton />

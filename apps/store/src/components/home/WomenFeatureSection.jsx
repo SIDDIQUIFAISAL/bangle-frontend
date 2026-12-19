@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import SectionHead from './SectionHead'
-import HomeProductCard from './HomeProductCard'
+import HomeProductCard, { HomeProductCardSkeleton } from './HomeProductCard'
 import { womenFeature as f } from '../../data/departmentsData'
 
 // Women: a magazine spread. Large photograph on one side, the story and two pieces on the other.
-const WomenFeatureSection = () => {
+const WomenFeatureSection = ({ products, loading }) => {
   return (
     <section className="bg-secondary py-16 sm:py-24" aria-labelledby="women-feature-heading">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8">
@@ -31,9 +31,9 @@ const WomenFeatureSection = () => {
             </ul>
 
             <div className="mt-auto pt-10 grid grid-cols-2 gap-4 sm:gap-6">
-              {f.products.map((p) => (
-                <HomeProductCard key={p.key} product={p} />
-              ))}
+              {loading
+                ? [0, 1].map((i) => <HomeProductCardSkeleton key={i} />)
+                : (products ?? []).map((p) => <HomeProductCard key={p.id} product={p} />)}
             </div>
           </div>
         </div>

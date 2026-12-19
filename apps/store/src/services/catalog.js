@@ -55,7 +55,8 @@ export async function fetchProduct(slug, { signal } = {}) {
 
 /** Live categories with how many live products each has. */
 export async function fetchCategories(department, { signal } = {}) {
-  const { items } = await apiFetch(`/catalog/categories?department=${department}`, { signal })
+  const query = department ? `?department=${department}` : ''
+  const { items } = await apiFetch(`/catalog/categories${query}`, { signal })
   return items.map((c) => ({ id: c.slug, name: c.name, image: c.image, count: c.productCount }))
 }
 

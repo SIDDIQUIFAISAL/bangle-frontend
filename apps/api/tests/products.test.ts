@@ -212,4 +212,22 @@ describe('public catalogue', () => {
     expect((await request(app).get('/api/catalog/products/hidden-draft')).status).toBe(404)
     expect((await request(app).get(`/api/catalog/products/${product.slug}`)).status).toBe(200)
   })
+
+  it('reads the department in any capitalisation and refuses unknown ones', async () => {
+    await create(productBody({ variants: [{ sku: 'WOM-T-1', color: 'Ivory', size: 'Free Size', stock: 2 }] }))
+    expect((await request(app).get('/api/catalog/products?department=women')).body.items).toHaveLength(1)
+    expect((await request(app).get('/api/catalog/products?department=MEN')).body.items).toHaveLength(0)
+    expect((await request(app).get('/api/catalog/products')).body.items).toHaveLength(1)
+    expect((await request(app).get('/api/catalog/products?department=shoes')).status).toBe(400)
+    expect((await request(app).get('/api/catalog/categories?department=shoes')).status).toBe(400)
+  })
+
+  it('leaves out live products with every option switched off, in lists, pages and counts', async () => {
+    const sarees = await request(app).post('/api/admin/categories').set('Origin', ORIGIN).set('Cookie', owner).send({ name: 'Sarees', department: 'WOMEN' })
+    const off = await create(productBody({ categoryId: sarees.body.id, variants: [{ sku: 'OFF-1', color: 'Red', size: 'M', stock: 4, isActive: false }] }))
+    expect((await request(app).get('/api/catalog/products?department=WOMEN')).body.items).toHaveLength(0)
+    expect((await request(app).get(`/api/catalog/products/${off.body.slug}`)).status).toBe(404)
+    const cats = await request(app).get('/api/catalog/categories?department=WOMEN')
+    expect(cats.body.items.find((c: { slug: string }) => c.slug === 'sarees').productCount).toBe(0)
+  })
 })

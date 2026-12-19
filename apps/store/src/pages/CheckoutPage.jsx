@@ -13,6 +13,7 @@ import { placeOrder } from '../services/orders'
 import { smoothScrollTo } from '../components/motion/smoothScroll'
 import CartNotice from '../components/cart/CartNotice'
 import { useBagRefresh } from '../hooks/useBagRefresh'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const FORM_ID = 'checkout-form'
 
@@ -25,6 +26,7 @@ const formFieldErrors = (fields) =>
   )
 
 const CheckoutPage = () => {
+  usePageTitle('Checkout')
   const { items, totals, giftWrap, clearCart, refreshCart } = useCart()
   useBagRefresh()
   const [values, setValues] = useState(emptyCheckout)

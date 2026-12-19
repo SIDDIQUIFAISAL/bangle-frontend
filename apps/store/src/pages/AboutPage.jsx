@@ -4,8 +4,10 @@ import TopBar from '../components/layout/TopBar';
 import NavBar from '../components/layout/NavBar';
 import Footer from '../components/layout/Footer';
 import heroModelImg from '../assets/about_hero_model.png';
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const AboutPage = () => {
+  usePageTitle('About us')
   return (
     <div className="min-h-screen bg-[#F9F7F2] flex flex-col font-sans text-tertiary">
       {/* Top Header & Navigation */}

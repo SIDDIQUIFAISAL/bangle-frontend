@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { DEPARTMENTS } from '@maison-ora/shared'
 import { prisma } from '../../lib/prisma.ts'
 import { Prisma } from '../../generated/prisma/client.ts'
-import { notFound } from '../../lib/errors.ts'
+import { badRequest, notFound } from '../../lib/errors.ts'
 import { publicImageUrl } from '../../lib/media.ts'
 
 /** What shoppers may see: only live products, only switched-on variants, stock capped so exact inventory isn't exposed. */
@@ -45,12 +45,23 @@ const serialize = (p: PublicProduct) => {
   }
 }
 
+/** What shoppers can see: live products with at least one option on sale. Lists and category counts both use this. */
+const shownToShoppers = { status: 'ACTIVE', variants: { some: { isActive: true } } } satisfies Prisma.ProductWhereInput
+
+/** ?department= in any capitalisation; an unknown value is an error rather than quietly meaning "everything". */
+const departmentFrom = (value: unknown) => {
+  if (value === undefined || value === '') return undefined
+  const department = DEPARTMENTS.find((d) => typeof value === 'string' && d === value.toUpperCase())
+  if (!department) throw badRequest(`Unknown department. Use one of: ${DEPARTMENTS.join(', ')}.`)
+  return department
+}
+
 export const catalogRouter = Router()
 
 catalogRouter.get('/products', async (req, res) => {
-  const department = DEPARTMENTS.find((d) => d === req.query.department)
+  const department = departmentFrom(req.query.department)
   const products = await prisma.product.findMany({
-    where: { status: 'ACTIVE', department, variants: { some: { isActive: true } } },
+    where: { ...shownToShoppers, department },
     include,
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
   })
@@ -59,17 +70,17 @@ catalogRouter.get('/products', async (req, res) => {
 })
 
 catalogRouter.get('/products/:slug', async (req, res) => {
-  const product = await prisma.product.findFirst({ where: { slug: req.params.slug as string, status: 'ACTIVE' }, include })
+  const product = await prisma.product.findFirst({ where: { ...shownToShoppers, slug: req.params.slug as string }, include })
   if (!product) throw notFound('This product is no longer available.')
   res.json(serialize(product))
 })
 
 catalogRouter.get('/categories', async (req, res) => {
-  const department = DEPARTMENTS.find((d) => d === req.query.department)
+  const department = departmentFrom(req.query.department)
   const categories = await prisma.category.findMany({
     where: { department, isActive: true },
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-    select: { name: true, slug: true, department: true, image: true, _count: { select: { products: { where: { status: 'ACTIVE' } } } } },
+    select: { name: true, slug: true, department: true, image: true, _count: { select: { products: { where: shownToShoppers } } } },
   })
   res.set('Cache-Control', 'public, max-age=60')
   res.json({

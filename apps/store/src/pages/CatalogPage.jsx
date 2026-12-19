@@ -18,6 +18,7 @@ import Pagination from '../components/catalog/Pagination'
 import { smoothScrollTo } from '../components/motion/smoothScroll'
 import { useApiData } from '../hooks/useApiData'
 import { fetchCategories, fetchProducts } from '../services/catalog'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const SORT_OPTIONS = ['Popularity', 'Newest', 'Price: Low to High', 'Price: High to Low']
 const PAGE_SIZE = 8
@@ -33,6 +34,7 @@ const PAGE_SIZE = 8
 const isBestseller = (p) => /best\s?seller/i.test(p.badge ?? '')
 
 const CatalogPage = ({ config }) => {
+  usePageTitle(config.breadcrumb)
   const { department, breadcrumb, collectionTitle, heroSlides = [], guide, promo } = config
 
   const productsRequest = useApiData((signal) => fetchProducts(department, { signal }), department)
