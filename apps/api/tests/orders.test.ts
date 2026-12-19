@@ -214,3 +214,65 @@ describe('managing orders', () => {
     expect((await move('LOST')).status).toBe(400)
   })
 })
+
+describe('editing a product while orders come in', () => {
+  /** What the admin form sends back: the product as loaded, with stockSeen for each option. */
+  const formBody = async (stockOverrides: Record<string, number> = {}) => {
+    const p = await prisma.product.findUniqueOrThrow({ where: { id: productId }, include: { variants: true, images: true } })
+    return {
+      name: p.name,
+      slug: p.slug,
+      description: 'Handwoven silk.',
+      department: p.department,
+      categoryId: null,
+      status: p.status,
+      price: p.price,
+      compareAtPrice: p.compareAtPrice,
+      badge: null,
+      occasion: null,
+      images: p.images.map((img) => ({ url: img.url, alt: img.alt })),
+      variants: p.variants.map((v) => ({
+        id: v.id,
+        stockSeen: v.stock,
+        sku: v.sku,
+        color: v.color,
+        colorHex: null,
+        size: v.size,
+        stock: stockOverrides[v.sku] ?? v.stock,
+        price: v.price,
+        isActive: v.isActive,
+      })),
+    }
+  }
+  let owner: string
+  beforeEach(async () => {
+    owner = (await cookieFor('OWNER')).cookie
+  })
+  const save = (body: object) =>
+    request(app).put(`/api/admin/products/${productId}`).set('Origin', ORIGIN).set('Cookie', owner).send(body)
+
+  it('keeps a sale made while the form was open when stock was not edited', async () => {
+    const form = await formBody() // admin opens the form: Ivory 5
+    expect((await place(orderBody([{ variantId: ivoryId, quantity: 2 }]))).status).toBe(201)
+    form.name = 'Ivory Silk Saree (new name)'
+    expect((await save(form)).status).toBe(200)
+    expect(await stockOf(ivoryId)).toBe(3)
+  })
+
+  it('refuses an edited stock figure when items sold in the meantime', async () => {
+    const form = await formBody({ 'S-IVORY': 20 })
+    expect((await place(orderBody([{ variantId: ivoryId, quantity: 1 }]))).status).toBe(201)
+    const res = await save(form)
+    expect(res.status).toBe(409)
+    expect(res.body.error.code).toBe('STOCK_CHANGED')
+    expect(Object.values(res.body.error.fields as Record<string, string>)[0]).toMatch(/Now 4/)
+    expect(await stockOf(ivoryId)).toBe(4)
+    // Nothing else in the save went through either
+    expect((await prisma.product.findUniqueOrThrow({ where: { id: productId } })).description).not.toBe('Handwoven silk.')
+  })
+
+  it('writes an edited stock figure when nothing sold', async () => {
+    expect((await save(await formBody({ 'S-IVORY': 20 }))).status).toBe(200)
+    expect(await stockOf(ivoryId)).toBe(20)
+  })
+})

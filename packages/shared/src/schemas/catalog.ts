@@ -46,6 +46,12 @@ export const variantInputSchema = z.object({
     .or(z.literal('').transform(() => null)),
   size: z.string().trim().min(1, 'Enter a size.').max(30),
   stock: z.number({ error: 'Enter stock.' }).int('Stock must be a whole number.').min(0, 'Stock cannot be negative.').max(100_000),
+  /**
+   * For an existing variant: the stock the admin saw when the form opened.
+   * Orders can sell items while the form is open, so the API only writes a
+   * changed stock figure if nothing was sold in the meantime.
+   */
+  stockSeen: z.number().int().min(0).optional(),
   price: paise('Variant price').nullish(),
   isActive: z.boolean().default(true),
 })

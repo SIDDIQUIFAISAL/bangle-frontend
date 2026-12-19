@@ -6,6 +6,8 @@ import type { Product } from './products'
 /** What the form holds: money as rupee text, stock as text, so typing is natural. */
 export interface VariantFormValues {
   id?: string
+  /** Stock when the form was opened, for existing rows (see stockSeen in the shared schema) */
+  stockSeen?: number
   sku: string
   color: string
   colorHex: string
@@ -71,6 +73,7 @@ export const productToForm = (p: Product): ProductFormValues => ({
   images: p.images.map((img) => ({ url: img.url, alt: img.alt })),
   variants: p.variants.map((v) => ({
     id: v.id,
+    stockSeen: v.stock,
     sku: v.sku,
     color: v.color,
     colorHex: v.colorHex ?? '',
@@ -97,7 +100,7 @@ export const formToBody = (v: ProductFormValues): ProductInput => ({
   occasion: v.occasion || null,
   images: v.images,
   variants: v.variants.map((variant) => ({
-    ...(variant.id ? { id: variant.id } : {}),
+    ...(variant.id ? { id: variant.id, stockSeen: variant.stockSeen } : {}),
     sku: variant.sku,
     color: variant.color,
     colorHex: variant.colorHex || null,

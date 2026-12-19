@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useController, useFieldArray, useForm, useWatch, type Control, type UseFormRegister, type FieldErrors } from 'react-hook-form'
 import { ArrowDownIcon, ArrowLeftIcon, ArrowUpIcon, ImagePlusIcon, PlusIcon, SaveIcon, Trash2Icon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -58,6 +58,7 @@ function ProductForm({ product }: { product?: Product }) {
   const canWrite = !!me && can(me.role, 'products:write')
   const categories = useQuery(categoriesQuery)
   const save = useSaveProduct(product?.id)
+  const queryClient = useQueryClient()
   const [formError, setFormError] = useState<string | null>(null)
 
   const form = useForm<ProductFormValues>({
@@ -65,7 +66,22 @@ function ProductForm({ product }: { product?: Product }) {
     defaultValues: product ? productToForm(product) : newProductValues(),
     mode: 'onTouched',
   })
-  const { register, control, handleSubmit, formState, setValue, reset } = form
+  const { register, control, handleSubmit, formState, setValue, getValues, reset } = form
+
+  /**
+   * After "stock changed while you were editing": take the current stock as the new
+   * starting point, so the next save goes through. Rows whose stock the admin didn't
+   * touch also show the new figure; edited rows keep what they typed.
+   */
+  const catchUpStock = async (productId: string) => {
+    const fresh = await queryClient.fetchQuery({ ...productQuery(productId), staleTime: 0 })
+    getValues('variants').forEach((row, i) => {
+      const now = fresh.variants.find((v) => v.id === row.id)
+      if (!now || row.stockSeen === undefined) return
+      if (row.stock.trim() === String(row.stockSeen)) setValue(`variants.${i}.stock`, String(now.stock))
+      setValue(`variants.${i}.stockSeen`, now.stock)
+    })
+  }
   const { errors, isDirty } = formState
   const department = useWatch({ control, name: 'department' })
   const name = useWatch({ control, name: 'name' })
@@ -96,6 +112,7 @@ function ProductForm({ product }: { product?: Product }) {
               form.setError(field as keyof ProductFormValues, { message })
             }
           }
+          if (error instanceof ApiError && error.code === 'STOCK_CHANGED' && product) void catchUpStock(product.id)
           setFormError(error.message)
           window.scrollTo({ top: 0, behavior: 'smooth' })
         },
@@ -401,12 +418,13 @@ function VariantsCard({
           <Button type="button" variant="secondary" onClick={addCombinations}>Add all combinations</Button>
         </div>
 
-        <div className="space-y-3">
+        {/* Rows follow the card's own width (it shares the screen with the sidebar and settings column) */}
+        <div className="@container/variants space-y-3">
           {fields.map((field, i) => {
             const e = errors.variants?.[i]
             return (
-              <div key={field.id} className={`grid gap-2 rounded-lg border p-3 sm:grid-cols-12 ${variants[i]?.isActive === false ? 'opacity-60' : ''}`}>
-                <Field data-invalid={!!e?.color} className="sm:col-span-3">
+              <div key={field.id} className={`grid grid-cols-2 gap-2 rounded-lg border p-3 @2xl/variants:grid-cols-12 ${variants[i]?.isActive === false ? 'opacity-60' : ''}`}>
+                <Field data-invalid={!!e?.color} className="col-span-2 min-w-0 @2xl/variants:col-span-3">
                   <FieldLabel htmlFor={`v${i}-color`} className="text-xs">Colour</FieldLabel>
                   <div className="flex gap-1">
                     <ColorSwatch control={control} index={i} />
@@ -414,22 +432,22 @@ function VariantsCard({
                   </div>
                   <FieldError errors={[e?.color, e?.colorHex]} />
                 </Field>
-                <Field data-invalid={!!e?.size} className="sm:col-span-2">
+                <Field data-invalid={!!e?.size} className="min-w-0 @2xl/variants:col-span-2">
                   <FieldLabel htmlFor={`v${i}-size`} className="text-xs">Size</FieldLabel>
                   <Input id={`v${i}-size`} aria-invalid={!!e?.size} {...register(`variants.${i}.size`)} />
                   <FieldError errors={[e?.size]} />
                 </Field>
-                <Field data-invalid={!!e?.sku} className="sm:col-span-3">
+                <Field data-invalid={!!e?.sku} className="min-w-0 @2xl/variants:col-span-3">
                   <FieldLabel htmlFor={`v${i}-sku`} className="text-xs">SKU</FieldLabel>
                   <Input id={`v${i}-sku`} className="font-mono uppercase" aria-invalid={!!e?.sku} {...register(`variants.${i}.sku`)} />
                   <FieldError errors={[e?.sku]} />
                 </Field>
-                <Field data-invalid={!!e?.stock} className="sm:col-span-2">
+                <Field data-invalid={!!e?.stock} className="min-w-0 @2xl/variants:col-span-2">
                   <FieldLabel htmlFor={`v${i}-stock`} className="text-xs">Stock</FieldLabel>
                   <Input id={`v${i}-stock`} inputMode="numeric" aria-invalid={!!e?.stock} {...register(`variants.${i}.stock`)} />
                   <FieldError errors={[e?.stock]} />
                 </Field>
-                <div className="flex items-end justify-between gap-2 sm:col-span-2">
+                <div className="flex items-end justify-between gap-2 @2xl/variants:col-span-2">
                   <label className="flex items-center gap-2 pb-2 text-xs text-muted-foreground">
                     <ActiveSwitch control={control} index={i} />
                     On sale

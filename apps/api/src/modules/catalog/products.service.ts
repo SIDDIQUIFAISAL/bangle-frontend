@@ -7,7 +7,7 @@ import {
 } from '@maison-ora/shared'
 import { prisma } from '../../lib/prisma.ts'
 import { Prisma } from '../../generated/prisma/client.ts'
-import { badRequest, conflict, notFound } from '../../lib/errors.ts'
+import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts'
 import { logActivity } from '../../lib/activity.ts'
 import { paginate, skipTake } from '../../lib/pagination.ts'
 import { isAllowedImageUrl, publicImageUrl, storedImageUrl } from '../../lib/media.ts'
@@ -194,9 +194,27 @@ export const updateProduct = async (id: string, body: unknown, adminId: string) 
   const product = await prisma.$transaction(async (tx) => {
     await tx.productVariant.deleteMany({ where: { id: { in: toDelete.map((v) => v.id) } } })
     await tx.productVariant.updateMany({ where: { id: { in: toDeactivate.map((v) => v.id) } }, data: { isActive: false } })
-    for (const v of values.variants) {
-      if (v.id) await tx.productVariant.update({ where: { id: v.id }, data: variantRow(v) })
-      else await tx.productVariant.create({ data: { ...variantRow(v), productId: id } })
+    for (const [i, v] of values.variants.entries()) {
+      if (!v.id) {
+        await tx.productVariant.create({ data: { ...variantRow(v), productId: id } })
+        continue
+      }
+      const { stock, ...rest } = variantRow(v)
+      if (v.stockSeen === undefined) {
+        await tx.productVariant.update({ where: { id: v.id }, data: { ...rest, stock } })
+      } else if (stock === v.stockSeen) {
+        // Stock wasn't edited: leave it as it is now, including anything sold while the form was open
+        await tx.productVariant.update({ where: { id: v.id }, data: rest })
+      } else {
+        // Stock was edited: only write it if nothing sold since the form opened, so a sale is never undone
+        const { count } = await tx.productVariant.updateMany({ where: { id: v.id, stock: v.stockSeen }, data: { ...rest, stock } })
+        if (count === 0) {
+          const now = await tx.productVariant.findUniqueOrThrow({ where: { id: v.id }, select: { stock: true } })
+          throw new AppError(409, 'STOCK_CHANGED', `Stock for ${v.sku} changed while you were editing (it is now ${now.stock}). Check the number and save again.`, {
+            [`variants.${i}.stock`]: `Now ${now.stock}. Orders came in.`,
+          })
+        }
+      }
     }
     await tx.productImage.deleteMany({ where: { productId: id } })
     return tx.product.update({

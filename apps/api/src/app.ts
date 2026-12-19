@@ -26,7 +26,7 @@ export const createApp = () => {
   const app = express()
 
   app.disable('x-powered-by')
-  app.set('trust proxy', 1) // correct client IPs behind a hosting proxy, for rate limits
+  app.set('trust proxy', env.TRUST_PROXY) // real client addresses behind a hosting proxy, for rate limits
   app.use(helmet())
   app.use(cors({ origin: env.CORS_ORIGINS, credentials: true }))
   app.use(

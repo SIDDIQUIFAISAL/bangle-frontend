@@ -79,7 +79,17 @@ docs/design/                Design reference (PDF and slices)
 - A wrong password and an unknown email get the same answer in the same time.
 - Requests that change data must come from our own sites (CSRF check), and CORS allows only the store and admin.
 - Roles: **Owner** (everything), **Manager** (products, orders, customers), **Staff** (orders and messages). See `packages/shared/src/roles.ts`.
-- Sign-ins, lockouts and (soon) every change are written to the activity log.
+- Sign-ins, lockouts and every change to products, orders and staff are written to the activity log.
+- Saving a product never undoes a sale: if orders came in while it was open, an edited stock number is refused with the current figure.
+
+### Going live: API settings
+
+The API checks its settings when it starts and refuses to run with unsafe ones.
+
+- `NODE_ENV=production`, plus a new long random `JWT_SECRET` (never the development one).
+- `PUBLIC_URL`: the API's own `https://` address. `CORS_ORIGINS`: the store's and admin's `https://` addresses. Localhost addresses are refused.
+- `TRUST_PROXY`: how many proxies sit in front of the API, usually `1` behind a host's load balancer and `0` when it is reached directly. Too high a number lets anyone fake their address and get round the sign-in, order and form limits.
+- Run the API over HTTPS only. The admin sign-in cookie is marked secure in production and won't be sent over plain HTTP.
 
 ### Moving to PostgreSQL
 
