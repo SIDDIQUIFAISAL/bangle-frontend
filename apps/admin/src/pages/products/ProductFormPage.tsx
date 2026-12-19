@@ -118,8 +118,9 @@ function ProductForm({ product }: { product?: Product }) {
         },
       })
     },
-    () => {
-      setFormError('Some details need fixing. They are marked in red below.')
+    (invalid) => {
+      const where = fieldsToFix(invalid)
+      setFormError(`Some details need fixing${where.length ? `: ${where.join(', ')}` : ''}. They are marked in red below.`)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
   )
@@ -168,7 +169,7 @@ function ProductForm({ product }: { product?: Product }) {
               <FieldGroup>
                 <Field data-invalid={!!errors.name}>
                   <FieldLabel htmlFor="name">Name</FieldLabel>
-                  <Input id="name" aria-invalid={!!errors.name} {...register('name')} />
+                  <Input id="name" maxLength={120} aria-invalid={!!errors.name} {...register('name')} />
                   <FieldError errors={[errors.name]} />
                 </Field>
                 <Field data-invalid={!!errors.slug}>
@@ -179,7 +180,7 @@ function ProductForm({ product }: { product?: Product }) {
                 </Field>
                 <Field data-invalid={!!errors.description}>
                   <FieldLabel htmlFor="description">Description</FieldLabel>
-                  <Textarea id="description" rows={5} {...register('description')} />
+                  <Textarea id="description" rows={5} maxLength={5000} aria-invalid={!!errors.description} {...register('description')} />
                   <FieldError errors={[errors.description]} />
                 </Field>
               </FieldGroup>
@@ -229,13 +230,15 @@ function ProductForm({ product }: { product?: Product }) {
                   options={DEPARTMENTS.map((d) => ({ value: d, label: DEPARTMENT_LABELS[d] }))} />
                 <ControlledSelect control={control} name="categoryId" label="Category" error={errors.categoryId?.message}
                   options={[{ value: NO_CATEGORY, label: 'No category' }, ...departmentCategories.map((c) => ({ value: c.id, label: c.name }))]} />
-                <Field>
+                <Field data-invalid={!!errors.badge}>
                   <FieldLabel htmlFor="badge">Badge</FieldLabel>
-                  <Input id="badge" placeholder="New, Bestseller…" {...register('badge')} />
+                  <Input id="badge" placeholder="New, Bestseller…" maxLength={30} aria-invalid={!!errors.badge} {...register('badge')} />
+                  <FieldError errors={[errors.badge]} />
                 </Field>
-                <Field>
+                <Field data-invalid={!!errors.occasion}>
                   <FieldLabel htmlFor="occasion">Occasion</FieldLabel>
-                  <Input id="occasion" placeholder="Wedding, Festive…" {...register('occasion')} />
+                  <Input id="occasion" placeholder="Wedding, Festive…" maxLength={40} aria-invalid={!!errors.occasion} {...register('occasion')} />
+                  <FieldError errors={[errors.occasion]} />
                 </Field>
               </FieldGroup>
             </CardContent>
@@ -428,13 +431,13 @@ function VariantsCard({
                   <FieldLabel htmlFor={`v${i}-color`} className="text-xs">Colour</FieldLabel>
                   <div className="flex gap-1">
                     <ColorSwatch control={control} index={i} />
-                    <Input id={`v${i}-color`} aria-invalid={!!e?.color} {...register(`variants.${i}.color`)} />
+                    <Input id={`v${i}-color`} maxLength={40} aria-invalid={!!e?.color} {...register(`variants.${i}.color`)} />
                   </div>
                   <FieldError errors={[e?.color, e?.colorHex]} />
                 </Field>
                 <Field data-invalid={!!e?.size} className="min-w-0 @2xl/variants:col-span-2">
                   <FieldLabel htmlFor={`v${i}-size`} className="text-xs">Size</FieldLabel>
-                  <Input id={`v${i}-size`} aria-invalid={!!e?.size} {...register(`variants.${i}.size`)} />
+                  <Input id={`v${i}-size`} maxLength={30} aria-invalid={!!e?.size} {...register(`variants.${i}.size`)} />
                   <FieldError errors={[e?.size]} />
                 </Field>
                 <Field data-invalid={!!e?.sku} className="min-w-0 @2xl/variants:col-span-3">
@@ -490,4 +493,24 @@ function ColorSwatch({ control, index }: { control: Control<ProductFormValues>; 
 function ActiveSwitch({ control, index }: { control: Control<ProductFormValues>; index: number }) {
   const { field } = useController({ control, name: `variants.${index}.isActive` })
   return <Switch checked={field.value} onCheckedChange={field.onChange} onBlur={field.onBlur} aria-label="On sale" />
+}
+
+const FIELD_NAMES: Partial<Record<keyof ProductFormValues, string>> = {
+  name: 'Name', slug: 'Web address', description: 'Description', price: 'Selling price', compareAtPrice: 'Original price',
+  categoryId: 'Category', badge: 'Badge', occasion: 'Occasion', images: 'Photos', department: 'Department', status: 'Status',
+}
+
+/** Plain names of the parts of the form that have errors, in page order ("Badge", "Colour row 2"). */
+function fieldsToFix(errors: FieldErrors<ProductFormValues>) {
+  const names: string[] = []
+  for (const key of Object.keys(errors) as (keyof ProductFormValues)[]) {
+    if (key === 'variants') {
+      const rows = errors.variants
+      if (Array.isArray(rows)) rows.forEach((row, i) => row && names.push(`colour and size row ${i + 1}`))
+      if (rows?.message || rows?.root?.message) names.push('colours and sizes')
+    } else {
+      names.push(FIELD_NAMES[key] ?? key)
+    }
+  }
+  return names
 }

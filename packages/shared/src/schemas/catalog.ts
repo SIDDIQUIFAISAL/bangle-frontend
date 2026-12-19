@@ -15,7 +15,7 @@ const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max)
+    .max(max, `Use ${max} characters or fewer.`)
     .nullish()
     .transform((v) => (v ? v : null))
 
@@ -37,14 +37,14 @@ export const variantInputSchema = z.object({
     .trim()
     .toUpperCase()
     .regex(/^[A-Z0-9][A-Z0-9-]{2,39}$/, 'SKU: 3–40 letters, numbers or dashes.'),
-  color: z.string().trim().min(1, 'Enter a colour.').max(40),
+  color: z.string().trim().min(1, 'Enter a colour.').max(40, 'Use 40 characters or fewer.'),
   colorHex: z
     .string()
     .trim()
     .regex(/^#[0-9A-Fa-f]{6}$/, 'Use a colour code like #7A2E1F.')
     .nullish()
     .or(z.literal('').transform(() => null)),
-  size: z.string().trim().min(1, 'Enter a size.').max(30),
+  size: z.string().trim().min(1, 'Enter a size.').max(30, 'Use 30 characters or fewer.'),
   stock: z.number({ error: 'Enter stock.' }).int('Stock must be a whole number.').min(0, 'Stock cannot be negative.').max(100_000),
   /**
    * For an existing variant: the stock the admin saw when the form opened.
@@ -64,9 +64,9 @@ export const productImageInputSchema = z.object({
 
 export const productInputSchema = z
   .object({
-    name: z.string().trim().min(2, 'Enter a product name.').max(120),
+    name: z.string().trim().min(2, 'Enter a product name.').max(120, 'Use 120 characters or fewer.'),
     slug: slug.optional(),
-    description: z.string().trim().max(5000).default(''),
+    description: z.string().trim().max(5000, 'Use 5,000 characters or fewer.').default(''),
     department: z.enum(DEPARTMENTS, { error: 'Choose a department.' }),
     categoryId: z.string().nullish().transform((v) => v || null),
     status: z.enum(PRODUCT_STATUSES).default('DRAFT'),
